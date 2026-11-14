@@ -3,9 +3,9 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
-# The address the app is served from (GitLab Pages origin, no trailing slash).
-# GitLab CI overrides this on deploy; change it here only if you deploy by hand.
-APP_ORIGIN = "http://localhost:5173"
+# The address the app is served from (Pages origin: scheme + host, no path, no trailing slash).
+# Local development (http://localhost:5173) is always allowed as well.
+APP_ORIGIN = "https://onedq27.github.io"
 
 # 120 requests per minute per visitor.
 [[ratelimits]]

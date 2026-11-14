@@ -9,13 +9,13 @@
 ## როგორ მუშაობს
 
 ```
-ტელეფონი (აპი, GitLab Pages)
+ტელეფონი (აპი, GitHub Pages)
    │  ძველი სეზონები → აპთან ერთად შენახული ფაილები
    │  მიმდინარე სეზონი და ლაივი ↓
 Cloudflare Worker (შუამავალი)  →  ფედერაციის საიტი + მისი ლაივ არხი
 ```
 
-- **`app/`** — თვითონ აპი (React). იდება GitLab Pages-ზე.
+- **`app/`** — თვითონ აპი (React). იდება GitHub Pages-ზე (ან GitLab Pages-ზე).
 - **`worker/`** — შუამავალი სერვისი Cloudflare-ზე. კითხულობს ფედერაციის საიტს და აპს სუფთა
   მონაცემს აძლევს. პასუხებს რამდენიმე წამით იმახსოვრებს, ამიტომ ფედერაციის საიტი არ იტვირთება,
   რამდენი ადამიანიც არ უნდა იყენებდეს აპს.
@@ -49,7 +49,20 @@ Cloudflare Worker (შუამავალი)  →  ფედერაცი�
 4. შემოწმება: ბრაუზერში გახსენი `<Worker-ის მისამართი>/api/c/15/standings` — უნდა გამოჩნდეს
    ცხრილის მონაცემები.
 
-### 2. GitLab — აპი
+### 2. GitHub — აპი (ამ პროექტში გამოყენებული ვარიანტი)
+
+კოდი დევს https://github.com/onedq27/georgian-volleyball-league-ზე. ყოველ ატვირთვაზე (`git push`)
+GitHub თვითონ ამოწმებს ტესტებს და აქვეყნებს აპს (`.github/workflows/deploy.yml`).
+
+1. ერთხელ: რეპოზიტორიაში **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. **Actions** ჩანართში დაელოდე მწვანე ნიშანს. აპის მისამართი:
+   `https://onedq27.github.io/georgian-volleyball-league/`
+3. Worker-ის `APP_ORIGIN` (`worker/wrangler.toml`) უნდა იყოს `https://onedq27.github.io` — ასეა დაყენებული.
+   თუ რეპოზიტორიას სხვა ანგარიშზე გადაიტან, შეცვალე და გაუშვი `cd worker && npx wrangler deploy`.
+4. Worker-ის მისამართის შეცვლა: **Settings → Secrets and variables → Actions → Variables →**
+   `VITE_API_BASE`.
+
+### 2ბ. GitLab — ალტერნატივა
 
 1. შექმენი ახალი პროექტი gitlab.com-ზე (ცარიელი, README-ს გარეშე).
 2. პროექტში: **Settings → CI/CD → Variables → Add variable**:

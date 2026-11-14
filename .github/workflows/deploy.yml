@@ -1,0 +1,66 @@
+# Tests on every push; on main also publishes the app to GitHub Pages.
+# One-time setup: repository Settings → Pages → Source: "GitHub Actions".
+name: test-and-deploy
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1' # weekly: refresh the archived seasons
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Address of the Cloudflare Worker; override with a repository variable of the same name.
+  VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://gnvf-api.gnvf-worker.workers.dev' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc -p packages/parser && npx tsc -p worker && npx tsc -p scripts && npx tsc -p app
+
+  build:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Old seasons as static files; if the federation site is unreachable the app still works through the Worker.
+      - run: npm run archive || echo "archive skipped"
+      - run: npm run build -w app
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
