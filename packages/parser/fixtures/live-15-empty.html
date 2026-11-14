@@ -1,0 +1,344 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="https://www.w3.org/1999/xhtml" xmlns:fb="https://ogp.me/ns/fb#">
+<head><meta name="viewport" content="width=device-width, initial-scale=1" /><meta property="og:image" content="Images/spacer.gif" /><title>
+	Competition Site by Data Project
+</title><link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Open+Sans:400" /><link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet" type="text/css" /><link href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,700italic,300,400,700" rel="stylesheet" type="text/css" /><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css" />
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
+    <script type="text/javascript" src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    
+
+    
+    <link rel="stylesheet" href="Styles/owl-carousel/owl.carousel.css" /><link rel="stylesheet" href="Styles/owl-carousel/owl.theme.css" />
+    <script type="text/javascript" src="js/owl-carousel/owl.carousel.js"></script>
+    <script type="text/javascript" src="js/RadComboBox.js"></script>
+    <script src="js/MenuLiveScoreBlink.js" type="text/javascript"></script>
+
+    
+    <link rel="stylesheet" href="TelerikCEVSkin/PrintPages.css" /><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" /><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap-theme.min.css" />
+    <script type="text/javascript" src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+
+
+    
+    <script type="text/javascript" src="Scripts/jquery-3.7.1.min.js"></script>
+    <script type="text/javascript" src="Scripts/jquery.signalR-2.4.3.js"></script>
+    
+    
+    <script type="text/javascript" src="https://dataprojectservicesignalr.azurewebsites.net/signalr/hubs"></script>
+    
+    
+        <script type="text/javascript" src="/Scripts/LiveScoreListSignalR.js"></script>
+    
+    
+    
+    <script type="text/javascript" src="/js/LiveScoreClock.js"></script>
+    <script src="js/jquery.cookie.js" type="text/javascript"></script>
+    <script src="js/common.js" type="text/javascript"></script>
+    <script type="text/javascript" id="clientTimeZone" src="js/ClientTimeZone.js"></script>
+<link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/Custom_Default.css" rel="stylesheet" type="text/css" /><link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/Custom_Default_MediaGallery.css" rel="stylesheet" type="text/css" /><link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/Custom_Default_News.css" rel="stylesheet" type="text/css" /><link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/default/Styles/Custom_default_Colors.css" rel="stylesheet" type="text/css" /><link href="/WebResource.axd?d=rhRRvYQTYv6mNRHqzCKJ7tx2vxNkbIGBeQw94TrQEprbNxyqdTKvfdztb8VE9T7w1Rtr8BSCSJDPbIDbNWyD9UY-G5WzUqS9i5vck7StRMbZ3T-uCkv4iaNFj3H0K-jhhoEZRgvNjYtj2pVYqAIjYw2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=vsKpXOsoEwDUfVug9KOqSs7yA6QcMCvNncNbndvg31j0SLUGVoscRT_D-SO6sAepi_WnkwyZyr0K07OR7-SFSmTPVlrb_vqy-4aPUngEguvAiWpBBQuNpv24HkLOZV-30&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=ZC6OEr9O6Jail1KZRYsAMsLL-tOA2wzBSX1mADYCqdUf86S0Vvfzm9a0R0MRahC4Llz7OaDixKEq81BNNoMXsph3fsYFlhpDZx42D224lHcs8c7LiCA72W9lFoDhigR8Ar_gWCfHOYW-DnTn7HFmf3frnJQlbNJE2eoL_roF2lI1&amp;t=639107154516525994" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=VdPoLqp1pEU6N0-IfFplZPoSX7vNjzDcnUPYZjq18iaFtJd978c7qm3H8QUTIAXgFLxulJ7Kva-A7RauEuIqBa4qpegVUGpwvgpObXSRlU-Kpn5ta0I61cMUg_hEsxJxCGcZ3q07fElsQIymRZOn_w2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=6d0ORl_GDQ8il0vfaye5YaiBO-NUwD_1PfjrR26VeQ-gqaKb0Ztbn4Fd_ZlZ8mRowF5N0mz40_StdZk0xTZg08-pcrV0rX5Qd3MWxT-Cl0C-gW2uWVMImZBa5teq3oOg33WCuN4pfBCyebdzv7nhsA2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=IofsjZKyWN-1hQz19KmVPdRoQyGEZ00ddThBEcN9SxbDVyl5qpHF3JhI8yiu0OTeG8FZZ4yGcgW9qKJUSFtVJGHnZFoAf5LKqkzYwaAbsPukQCvFN016qXAnJQb-odNrCv_HqE5tnQE5vfNDzhA-4Q2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=jATR2aT4MP7vIvfz8UagJKCS-phxXtsqlW6k1BVlqZvQOakLYQ9m1ZWjQw5t9hr1H9ggD92Ft2djz1eDmOLKWu_2wPLsSANCXU1ss4OudzUNqWbvJhyKfmuVjy-zQozB9BYkpJZwtO75ydGHssF6KQ2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=-4fG9-3vmvMxWeRI2y5Byjt-78obU2XCmWpjgsr69aX7StH9gsLKfiMdnBPjABINfzKOnt_pAG6qPyyG2qP-yy5cvwzKKHrdFt23PCrX7aiD9euRd_1Wa7Yk4nVq0eYPBmyDg-KFTChTC5SvRzoQIR9ZQjWA4hb68BxCofD_Y5s1&amp;t=639107154516525994" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /></head>
+
+<body id="BODY_MasterPage">
+    <form method="post" action="./LiveScore.aspx?ID=15" id="form1">
+<div class="aspNetHidden">
+<input type="hidden" name="RadScriptManager1_TSM" id="RadScriptManager1_TSM" value="" />
+<input type="hidden" name="RadStyleSheetManager1_TSSM" id="RadStyleSheetManager1_TSSM" value="" />
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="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" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['form1'];
+if (!theForm) {
+    theForm = document.form1;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZDdCLg2gLosbcQMHKFnU01hf42HyC8cxrPKUTtGPWE9XoTpMN6MWuRmpcdB6KGln4g2&amp;t=639256397480000000" type="text/javascript"></script>
+
+
+<script src="https://gnvf-web.dataproject.com/GoogleAnalytics/gnvf.js" type="text/javascript"></script>
+<script src="https://gnvf-web.dataproject.com/js/cookiebannerMasterPage.js" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=RadScriptManager1_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a39dc0f0b-b5e9-4901-bc67-ede7f0e4b1cd%3aea597d4b%3ab25378d2%3bTelerik.Web.UI%2c+Version%3d2021.1.224.45%2c+Culture%3dneutral%2c+PublicKeyToken%3d121fae78165ba3d4%3aen-GB%3a668347d1-93a2-4485-86a0-60eda4ba4fe2%3a16e4e7cd%3a33715776%3af7645509%3a24ee1bba%3ae330518b%3a2003d0b8%3ac128760b%3a88144a7a%3a1e771326%3ac8618e41%3a1a73651d%3a333f8d94%3a897c7e7a%3af46195d3%3aaa288e2d%3ab092aa46" type="text/javascript"></script>
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="67D9D859" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="gXUU+7bvGNIZ3YBPYFJPM4toT9uBde6FwAk62QBEr+UyKhwh8EmOWLS134E6Pf10Ltn6IIUO6hfQo7ED60TJfIYivqV/GPZueQmvb+n2ZD1SszeKfjlnMXZ90U5wU04+xuRHdNUZbVXmD3zQvDBdLBhlLeK9u4Ix760kuxqpM+Rke0FpR4LE6wp8+pDBzwTXxowRGMfUxPeyma2HoChb2lLoHbyzpPMPyFmK7rEEfN8OU08bTmjrDvi7EWJaoOdmudeSPHQsZDJZVTEu1oHuNrjTAmNTiWrwXu/rt/93a90lFRuH1brtoki47JgeQLj7enFtBJshyLNBPKoqOUNMIUluhr9T2xqRjOVkO7mb/pV1hAXYQrDZ7HSotPecmkiZHEz6k+0RePXaID9238VO4WDghQyJPyDL2cxl6d4HTCQHN9Awg6qejhgl0+zk76ms4OJM3/PN/Dw91l/qgnewlTWoPOokRd3+AzxK0ZkjSdn+SG0Yz85lyIA21lNtQtJ2cDx1TsJSXVrNfUWid2NLocxuXyiqFaypmItrSnyRlxEVk9i9giSlr9aDqZ2GYzGFm/9rw1PqQAIY3I+7GKEgZ+PwUVJt1FimxCSgUgN0wDl/JN/BOHB+AUEshrqaRiFG8mQO1lxjyswbEGNo2+MhibOQ0ndeKVsqv5OOAwskdcoCm86i2yUnND5v9HnLUng7UxZy9JCxuBtmi5nM9fYpBXHtAUCpBsH5G2fIIJT0VZvwuoCuK2+AYpYW4hP9cYZzNO2e2Qwh44CYRsoT0/+rkFp1XDbJRZ9CuEoouvekgQQqnMYPzqjb6WdXlNnnPqcuGFIW4qmpMTwxkn1GVEClNPeYUZ31qqq2rNnRxSIuLQGJCYuOkq3F0v9SRQSNWjDr5ACJbFcC39kwsAqkOzYBxg==" />
+</div>
+        <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl00$RadScriptManager1', 'form1', [], [], [], 90, 'ctl00');
+//]]>
+</script>
+
+        
+        <style>
+            .iframe-overlay {
+                background-color: rgba(1, 1, 1, 0);
+                bottom: 0;
+                left: 0;
+                position: fixed;
+                right: 0;
+                top: 0;
+                z-index: 99999;
+            }
+        </style>
+        
+        <div class="Master_Container">
+	<div id="DIV_AllContent" class="allContent">
+		<div class="t-row-wrap masterpage_header">
+			<div id="LYR_CompetitionDescription" class="t-container t-container-fluid t-hidden-xs t-hidden-sm">
+				
+                                        <h2 class="CompetitionDescription_Header">
+                                            High League Men 2026/27
+                                        </h2>
+                                    
+			</div>
+		</div><div class="t-row-wrap RPL_Row_Menu">
+			<div id="LYR_Menu" class="t-container t-container-fluid" style="padding: 0;">
+				<div class="t-col t-col-11 t-col-md-10 t-hidden-xs t-hidden-sm RPL_ColumnPadding_Zero">
+					
+                                            <div tabindex="0" id="ctl00_RM_CompetitionArea_Main" class="RadMenu RadMenu_Bootstrap MainMenu" style="z-index: 100">
+						<!-- 2021.1.224.45 --><ul class="rmRootGroup rmRoundedCorners rmShadows rmHorizontal">
+							<li class="rmItem rmFirst"><a class="rmLink rmRootLink" href="CompetitionHome.aspx?ID=15"><span class="rmText">Home</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionMatches.aspx?ID=15&amp;PID=23"><span class="rmText">Matches</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionStandings.aspx?ID=15&amp;PID=23"><span class="rmText">Standing</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionTeamSearch.aspx?ID=15"><span class="rmText">Teams</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionPlayerSearch.aspx?ID=15"><span class="rmText">Players</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="History.aspx?ID=15"><span class="rmText">History</span></a></li><li class="rmItem rmLast"><a class="rmLink rmRootLink rmSelected" href="javascript:void(0);"><span class="rmText">Live Score</span></a></li>
+						</ul><input id="ctl00_RM_CompetitionArea_Main_ClientState" name="ctl00_RM_CompetitionArea_Main_ClientState" type="hidden" />
+					</div>
+                                        
+				</div><div class="t-col t-col-3 t-col-xs-2 t-col-sm-2 t-hidden-md t-hidden-lg t-hidden-xl">
+					
+                                            <div id="MobileNav" class="MobileMenu">
+                                                <div tabindex="0" id="ctl00_RM_CompetitionArea_Mobile" class="RadMenu RadMenu_Default" style="z-index: 100">
+						<span class="rmRootToggle"></span><div class="RadMenuPopup RadMenuPopup_Default">
+							<div class="rmSlide">
+								<ul class="rmGroup rmRootGroup">
+									<li class="rmItem"><a class="rmLink" href="CompetitionHome.aspx?ID=15">Home</a></li><li class="rmItem"><a class="rmLink" href="CompetitionMatches.aspx?ID=15&amp;PID=23">Matches</a></li><li class="rmItem"><a class="rmLink" href="CompetitionStandings.aspx?ID=15&amp;PID=23">Standing</a></li><li class="rmItem"><a class="rmLink" href="CompetitionTeamSearch.aspx?ID=15">Teams</a></li><li class="rmItem"><a class="rmLink" href="CompetitionPlayerSearch.aspx?ID=15">Players</a></li><li class="rmItem"><a class="rmLink" href="History.aspx?ID=15">History</a></li><li class="rmItem"><a class="rmLink" href="javascript:void(0);">Live Score</a></li>
+								</ul>
+							</div>
+						</div><input id="ctl00_RM_CompetitionArea_Mobile_ClientState" name="ctl00_RM_CompetitionArea_Mobile_ClientState" type="hidden" />
+					</div>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-10 t-col-xs-10 t-col-sm-10 t-hidden-md t-hidden-lg t-hidden-xl RPL_ColumnPadding_Zero">
+					
+                                            <div style="width: 100%;">
+                                                <h2 class="CompetitionDescription_Header" style="margin: 12px 0 0 10px !important;">
+                                                    High League Men
+                                                </h2>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-1 t-col-md-2 t-hidden-xs t-hidden-sm" style="padding-top: 9px; text-align: right;">
+					
+                                            <div id="RadComboCulture" class="RadComboBox RadComboBox_Bootstrap RCB_Culture_en-GB" style="width:90px;">
+						<span class="rcbInner"><input name="ctl00$RadComboCulture" type="text" class="rcbInput radPreventDecorate" id="RadComboCulture_Input" value="EN" /><button class="rcbActionButton" tabindex="-1" type="button"><span id="RadComboCulture_Arrow" class="p-icon p-i-arrow-60-down"></span><span class="rcbButtonText">select</span></button></span><div class="rcbSlide" style="z-index:6000;display:none;"><div id="RadComboCulture_DropDown" class="RadComboBoxDropDown RadComboBoxDropDown_Bootstrap "><div class="rcbScroll rcbWidth rcbNoWrap"><ul class="rcbList"><li class="rcbItem"><img alt="" src="Images/Flags_24/en-gb.png" class="rcbImage" />EN</li><li class="rcbItem"><img alt="" src="Images/Icons/arrow-down.png" class="rcbImage" />More..</li></ul></div></div></div><input id="RadComboCulture_ClientState" name="RadComboCulture_ClientState" type="hidden" />
+					</div>
+                                        
+				</div>
+			</div>
+		</div><div class="t-row-wrap RPL_Row_Content_Main">
+			<div id="LYR_ContentMain" class="t-container t-container-fluid" style="padding: 0;">
+				<div class="t-col t-col-12 RPL_Column_Content_Main">
+					
+                                            
+    <div id="Content_Main_RPL_Master" class="t-container t-container-fluid">
+						<div class="t-row RPL_ColumnPadding_Zero" style="padding-top:10px;padding-bottom:10px;">
+							<div class="t-col t-col-12 RPL_ColumnPadding_Zero">
+								
+                    
+                    <h3 id="Content_Main_H3_Clock" style="text-align:left;font-weight:normal;font-size:18px;margin:1px;">
+                        <span id="data"></span><span id="hour"></span>:<span id="min"></span>:<span id="sec"></span>
+                    
+                    </h3>
+                    <div id="DIV_loading" style="z-index:15;width:100%;height:140px;background:url(images/ajax-loader.gif) no-repeat center center;">
+                        <div style="height:50px;"></div>
+                    </div>
+                    <div id="DIV_Error_Reload" style="font-size:16px;display:none;">
+                        <p style="margin: 0;">
+                            <span id="Content_Main_LBL_Error_Reload" style="display:inline-block;border-width:0px;">A network error occurred. Please reload the page.</span>
+                        </p>
+                    </div>
+                    <h4 id="H_NoMatches">
+                        <span id="Content_Main_LBLNoMatchToday" style="font-weight:normal;font-style:normal;">No matches scheduled</span>
+                    </h4>
+                    
+                
+							</div>
+						</div>
+					</div>
+    <input type="hidden" name="ctl00$Content_Main$HF_MatchesList" id="HF_MatchesList" />
+
+                                        
+				</div>
+			</div>
+		</div><div class="t-row-wrap RPL_Row_Content_Teams">
+			<div id="LYR_Teams" class="t-container t-container-fluid t-hidden-xs t-hidden-sm t-hidden-md" style="padding: 0;">
+				<div id="CompetitonTeams1_RPL_Match" class="t-container t-container-fluid TabContent_Border Box_Shadow DIV_GenericContentBackground">
+					<div class="t-row">
+						<div class="t-col t-col-12">
+							
+                
+                        <div class="RadListView RadListViewFloated RadListView_Sitefinity">
+                            <div style="display:flex;display:-webkit-flex;flex-wrap:wrap;-webkit-flex-wrap:wrap;justify-content:center;-webkit-justify-content: center;">
+                                
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl0_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl0$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl0_HF_TeamID" value="66" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl0$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl0_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl0$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl0_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl0_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=66&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl0_Image1" title="Batumi M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_66.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl1_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl1$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl1_HF_TeamID" value="67" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl1$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl1_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl1$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl1_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl1_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=67&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl1_Image1" title="Dedoflitskaro M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_67.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl2_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl2$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl2_HF_TeamID" value="68" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl2$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl2_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl2$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl2_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl2_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=68&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl2_Image1" title="Gori M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_68.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl3_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl3$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl3_HF_TeamID" value="69" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl3$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl3_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl3$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl3_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl3_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=69&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl3_Image1" title="GTU M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_69.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl4_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl4$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl4_HF_TeamID" value="70" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl4$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl4_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl4$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl4_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl4_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=70&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl4_Image1" title="Kutaisi &quot;Aieti&quot; M " src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_70.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl5_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl5$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl5_HF_TeamID" value="71" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl5$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl5_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl5$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl5_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl5_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=71&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl5_Image1" title="Kvareli M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_71.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl6_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl6$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl6_HF_TeamID" value="72" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl6$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl6_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl6$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl6_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl6_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=72&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl6_Image1" title="Telavi M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_72.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl7_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl7$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl7_HF_TeamID" value="73" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl7$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl7_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl7$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl7_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl7_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=73&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl7_Image1" title="Thor M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_73.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl8_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl8$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl8_HF_TeamID" value="74" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl8$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl8_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl8$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl8_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl8_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=74&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl8_Image1" title="Tsageri M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_74.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                        <div id="ctl00_CompetitonTeams1_TeamListView_ctrl9_DIV_Team" class="rlvI" style="padding-right:1px;padding-left:1px;margin-top:12px;border:0 solid white;text-align:center;overflow:hidden;height:60px;width:98px;">
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl9$HF_TeamID" id="ctl00_CompetitonTeams1_TeamListView_ctrl9_HF_TeamID" value="75" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl9$HF_FedCode" id="ctl00_CompetitonTeams1_TeamListView_ctrl9_HF_FedCode" />
+                            <input type="hidden" name="ctl00$CompetitonTeams1$TeamListView$ctrl9$HF_OrgTypeID" id="ctl00_CompetitonTeams1_TeamListView_ctrl9_HF_OrgTypeID" value="0" />
+                            <a id="ctl00_CompetitonTeams1_TeamListView_ctrl9_ImageHyperlink" href="CompetitionTeamDetails.aspx?TeamID=75&amp;ID=15" target="_self" style="display:inline-block;border-style:None;"><img id="ctl00_CompetitonTeams1_TeamListView_ctrl9_Image1" title="UG M" src="https://images.dataproject.com/gnvf/TeamLogo/100/40/TeamLogo_75.jpg" align="middle" style="border-width:0px;border-style:None;border:none;" /></a>
+                        </div>
+                    
+                            </div>
+                        </div>
+                    <input id="ctl00_CompetitonTeams1_TeamListView_ClientState" name="ctl00_CompetitonTeams1_TeamListView_ClientState" type="hidden" /><link class='Telerik_stylesheet' type='text/css' rel='stylesheet' href='/WebResource.axd?d=gRutl40BZEN9wCbULNea5BTffqH4AzBszyFgGbeH90VbmKIQo5oV6aDX6_rvIF1St_u6vZCCsVTVa0iJNV6FnNKme_GaFie3wjkce-IRyap_EvgeezF-yv7WD2Ws8U4AJ1R3LZQoxfObh8W8oxekJQ2&amp;t=639107154509633021' /><link class='Telerik_stylesheet' type='text/css' rel='stylesheet' href='/WebResource.axd?d=t0o5XKQ-0BvuYQFGwAwiEtMhEVnnqZsnI6w0O0-ApNgrheawzr0Pw-9Qhxi9kZXjlyU7UM-ESEQ9S78pyytGT_Q88SvEsBMqqMyBmOVzCoWG7rJHrrSjlqxEoY32B5NMocj3GkmotJ5KV3w3CXBlnCRG3l3vVPPo9WY6S_xaQb81&amp;t=639107154516525994' /><span id="ctl00_CompetitonTeams1_TeamListView" style="display:none;"></span>
+            
+						</div>
+					</div>
+				</div>
+			</div>
+		</div><div id="DIV_Separator" style="height: 55px;"></div><div class="t-row-wrap footer">
+			<div id="LYR_DefaultFooter" class="t-container t-container-fluid">
+				<div class="t-col t-col-4 t-col-xs-4 t-col-sm-4 t-hidden-md t-hidden-lg t-hidden-xl" style="padding-top: 3px; text-align: left;">
+					
+                                            <div id="RadComboCulture_sm" class="RadComboBox RadComboBox_Bootstrap RCB_Culture_en-GB" style="width:90px;border: 1px solid #999999">
+						<span class="rcbInner"><input name="ctl00$RadComboCulture_sm" type="text" class="rcbInput radPreventDecorate" id="RadComboCulture_sm_Input" value="EN" /><button class="rcbActionButton" tabindex="-1" type="button"><span id="RadComboCulture_sm_Arrow" class="p-icon p-i-arrow-60-down"></span><span class="rcbButtonText">select</span></button></span><div class="rcbSlide" style="z-index:6000;display:none;"><div id="RadComboCulture_sm_DropDown" class="RadComboBoxDropDown RadComboBoxDropDown_Bootstrap "><div class="rcbScroll rcbWidth rcbNoWrap"><ul class="rcbList"><li class="rcbItem"><img alt="" src="Images/Flags_24/en-gb.png" class="rcbImage" />EN</li><li class="rcbItem"><img alt="" src="Images/Icons/arrow-down.png" class="rcbImage" />More..</li></ul></div></div></div><input id="RadComboCulture_sm_ClientState" name="RadComboCulture_sm_ClientState" type="hidden" />
+					</div>
+                                        
+				</div><div class="t-col t-col-12 t-hidden-xs t-hidden-sm">
+					
+                                            <div style="float: right; padding-right: 15px; padding-top: 6px;">
+                                                <a href="https://www.dataproject.com" title="Data Project - Sport Software" target="_blank">
+                                                    <img src="../Images/LogoDPNew.png" align="absmiddle" border="0" alt="Data Project Sport Software" width="120" />
+                                                </a>
+                                            </div>
+                                            <div style="float: right; padding-right: 10px; line-height: 40px; font-size: 15px;" class="Footer_Text">
+                                                Web Competition Site © 2026 by
+                                            </div>
+                                            <div style="float: left; padding-right: 10px; line-height: 40px; font-size: 15px;" class="Footer_Text">
+                                                <a target="_blank" href="Privacy.aspx">PRIVACY POLICY</a>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-4 t-col-xs-4 t-col-sm-4 t-hidden-md t-hidden-lg t-hidden-xl">
+					
+                                            <div style="padding-top: 9px;">
+                                                <a href="https://www.dataproject.com" title="Data Project - Sport Software" target="_blank">
+                                                    <img src="../Images/LogoDPNew.png" align="absmiddle" border="0" alt="Data Project Sport Software" width="100" />
+                                                </a>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-4 t-col-xs-4 t-col-sm-4 t-hidden-md t-hidden-lg t-hidden-xl">
+					
+                                            <div style="display: flex; align-items: center; justify-content: flex-end; font-size: 12px; height: 40px;">
+                                                <a target="_blank" href="Privacy.aspx">PRIVACY POLICY</a>
+                                            </div>
+                                        
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+        <input type="hidden" name="ctl00$HF_LiveScoreLiveMatches" id="HF_LiveScoreLiveMatches" value="0" />
+        <input type="hidden" name="ctl00$HF_ThereAreStats" id="HF_ThereAreStats" value="False" />
+        <input type="hidden" name="ctl00$HF_ShowMilestonesHistory" id="HF_ShowMilestonesHistory" value="True" />
+        <input type="hidden" name="ctl00$HF_MenuTeamsEnabled" id="HF_MenuTeamsEnabled" value="True" />
+        <input type="hidden" name="ctl00$HF_MenuPlayersEnabled" id="HF_MenuPlayersEnabled" value="True" />
+        <input type="hidden" name="ctl00$HF_PhaseIDDefault" id="HF_PhaseIDDefault" value="23" />
+        <input type="hidden" name="ctl00$HF_MicrositeTeamEnabled_TeamID" id="HF_MicrositeTeamEnabled_TeamID" value="0" />
+        <div class="masterpage_header" style="display: none;"></div>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('RadScriptManager1_TSM');Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadMenu, {"_childListElementCssClass":null,"_skin":"Bootstrap","attributes":{},"clientStateFieldID":"ctl00_RM_CompetitionArea_Main_ClientState","collapseAnimation":"{\"duration\":450}","enableRoundedCorners":true,"enableShadows":true,"expandAnimation":"{\"duration\":450}","itemData":[{"navigateUrl":"CompetitionHome.aspx?ID=15"},{"navigateUrl":"CompetitionMatches.aspx?ID=15\u0026PID=23"},{"navigateUrl":"CompetitionStandings.aspx?ID=15\u0026PID=23"},{"navigateUrl":"CompetitionTeamSearch.aspx?ID=15"},{"navigateUrl":"CompetitionPlayerSearch.aspx?ID=15"},{"navigateUrl":"History.aspx?ID=15"},{"navigateUrl":"javascript:void(0);","cssClass":"rmSelected"}]}, null, null, $get("ctl00_RM_CompetitionArea_Main"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadMenu, {"_childListElementCssClass":"rmGroup rmRootGroup","_flow":0,"_renderMode":4,"_skin":"Default","attributes":{},"clientStateFieldID":"ctl00_RM_CompetitionArea_Mobile_ClientState","collapseAnimation":"{\"duration\":450}","enableRoundedCorners":true,"enableShadows":true,"expandAnimation":"{\"duration\":450}","itemData":[{"navigateUrl":"CompetitionHome.aspx?ID=15"},{"navigateUrl":"CompetitionMatches.aspx?ID=15\u0026PID=23"},{"navigateUrl":"CompetitionStandings.aspx?ID=15\u0026PID=23"},{"navigateUrl":"CompetitionTeamSearch.aspx?ID=15"},{"navigateUrl":"CompetitionPlayerSearch.aspx?ID=15"},{"navigateUrl":"History.aspx?ID=15"},{"navigateUrl":"javascript:void(0);"}]}, null, null, $get("ctl00_RM_CompetitionArea_Mobile"));
+});
+
+var callBackFrameUrl='/WebResource.axd?d=beToSAE3vdsL1QUQUxjWdQBo0LU_z5_jw_n9ZXUvNEvZbmZ2Ah-nxb2_vib4KYiNGhsz7w8MdMkNiWyauLHOPQ2&t=639256397480000000';
+WebForm_InitCallback();Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadComboBox, {"_dropDownWidth":0,"_height":0,"_postBackReference":"__doPostBack(\u0027ctl00$RadComboCulture\u0027,\u0027arguments\u0027)","_renderMode":2,"_skin":"Bootstrap","_text":"EN","_uniqueId":"ctl00$RadComboCulture","_value":"en-GB","clientStateFieldID":"RadComboCulture_ClientState","collapseAnimation":"{\"type\":18}","expandAnimation":"{\"type\":17}","itemData":[{"value":"en-GB","selected":true,"imageUrl":"Images/Flags_24/en-gb.png"},{"value":"+","imageUrl":"Images/Icons/arrow-down.png"}],"localization":"{\"AllItemsCheckedString\":\"All items checked\",\"ItemsCheckedString\":\"items checked\",\"CheckAllString\":\"Check All\"}","markFirstMatch":true,"selectedIndex":0}, {"load":OnClientLoadHandler}, null, $get("RadComboCulture"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadComboBox, {"_dropDownWidth":0,"_height":0,"_postBackReference":"__doPostBack(\u0027ctl00$RadComboCulture_sm\u0027,\u0027arguments\u0027)","_renderMode":2,"_skin":"Bootstrap","_text":"EN","_uniqueId":"ctl00$RadComboCulture_sm","_value":"en-GB","attributes":{},"clientStateFieldID":"RadComboCulture_sm_ClientState","collapseAnimation":"{\"type\":18}","expandAnimation":"{\"type\":17}","itemData":[{"value":"en-GB","selected":true,"imageUrl":"Images/Flags_24/en-gb.png"},{"value":"+","imageUrl":"Images/Icons/arrow-down.png"}],"localization":"{\"AllItemsCheckedString\":\"All items checked\",\"ItemsCheckedString\":\"items checked\",\"CheckAllString\":\"Check All\"}","markFirstMatch":true,"selectedIndex":0}, {"load":OnClientLoadHandler}, null, $get("RadComboCulture_sm"));
+});
+//]]>
+</script>
+</form>
+</body>
+</html>

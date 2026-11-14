@@ -1,0 +1,471 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="https://www.w3.org/1999/xhtml" xmlns:fb="https://ogp.me/ns/fb#">
+<head><meta name="viewport" content="width=device-width, initial-scale=1" /><meta property="og:image" content="Images/spacer.gif" /><title>
+	Competition Site by Data Project
+</title><link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Open+Sans:400" /><link href="https://fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet" type="text/css" /><link href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,700italic,300,400,700" rel="stylesheet" type="text/css" /><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.6.1/css/font-awesome.min.css" />
+    <script type="text/javascript" src="https://code.jquery.com/jquery-3.1.0.min.js"></script>
+    <script type="text/javascript" src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    
+
+    
+    <link rel="stylesheet" href="Styles/owl-carousel/owl.carousel.css" /><link rel="stylesheet" href="Styles/owl-carousel/owl.theme.css" />
+    <script type="text/javascript" src="js/owl-carousel/owl.carousel.js"></script>
+    <script type="text/javascript" src="js/RadComboBox.js"></script>
+    <script src="js/MenuLiveScoreBlink.js" type="text/javascript"></script>
+
+    
+    <link rel="stylesheet" href="TelerikCEVSkin/PrintPages.css" /><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" /><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap-theme.min.css" />
+    <script type="text/javascript" src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+
+
+    
+    <script src="js/ClientTimeZoneHome.js" type="text/javascript"></script>
+    <script src="js/progressbar.min.js" type="text/javascript"></script>
+    <script src="js/CircleMilestoneRankingProx.js" type="text/javascript"></script>
+    <script src="js/common.js" type="text/javascript"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('.DIV_Photo_MilestoneRankingProx').each(function () {
+                var arr = this.id.split('-');
+                SetCircleMilestoneRankingProximity(this.id, arr[2], $(".masterpage_header").css("background-color"));
+                if (arr[2] >= 100) {
+                    $('#DIV_FlagMilestoneReached_MSRID-' + arr[1]).show();
+                } else {
+                    $('#DIV_FlagMilestoneReached_MSRID-' + arr[1]).hide();
+                }
+            });
+            $(".CSS_MilestoneRankingProx_Player").css("color", $(".masterpage_header").css("background-color"));
+
+            if ($("#ul_home_standing").length || $("#ul_home_standing_md_sm").length) {
+                $("#ul_home_standing, #ul_home_standing_md_sm").owlCarousel({
+                    autoPlay: 30000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: true,
+                    autoHeight: false
+                });
+            };
+            if ($("#ul_home_other_players").length || $("#ul_home_other_players_md").length || $("#ul_home_other_players_NoStanding").length) {
+                $("#ul_home_other_players, #ul_home_other_players_md, #ul_home_other_players_NoStanding").owlCarousel({
+                    items: 4,
+                    autoPlay: 30000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: false,
+                    autoHeight: false,
+                    height: 200
+                });
+            };
+            if ($("#ul_home_other_players_sm").length) {
+                $("#ul_home_other_players_sm").owlCarousel({
+                    items: 2,
+                    autoPlay: 30000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: true,
+                    autoHeight: false,
+                    height: 200
+                });
+            };
+
+            if ($(".Class_ul_mediagallery_homepage").length) {
+                $(".Class_ul_mediagallery_homepage").owlCarousel({
+                    autoPlay: 20000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: false,
+                    autoHeight: false,
+                    items: 4
+                });
+            };
+
+            if ($(".Class_ul_mediagallery_homepage_1_2Gallery").length) {
+                $(".Class_ul_mediagallery_homepage_1_2Gallery").owlCarousel({
+                    autoPlay: 20000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: false,
+                    autoHeight: false,
+                    itemsDesktop: [1921, 2],
+                    itemsDesktopSmall: [1024, 2],
+                    itemsTablet: [768, 1],
+                    itemsMobile: [479, 1]
+                });
+            };
+
+            if ($(".Class_ul_mediagallery_homepage_3Gallery").length) {
+                $(".Class_ul_mediagallery_homepage_3Gallery").owlCarousel({
+                    autoPlay: 20000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: false,
+                    autoHeight: false,
+                    items: 3
+                });
+            };
+            if ($(".Class_ul_news_homepage").length) {
+                $(".Class_ul_news_homepage").owlCarousel({
+                    autoPlay: 20000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: false,
+                    autoHeight: false,
+                    items: 4
+                    //itemsDesktop: [1921, 3],
+                    //itemsDesktopSmall: [1024, 2],
+                    //itemsTablet: [768, 1],
+                    //itemsMobile: [479, 1]
+                });
+            };
+
+            if ($(".Class_ul_news_homepage_1Item").length) {
+                $(".Class_ul_news_homepage_1Item").owlCarousel({
+                    autoPlay: 20000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: true,
+                    autoHeight: false
+                });
+            };
+            if ($(".Class_ul_news_homepage_2Items").length) {
+                $(".Class_ul_news_homepage_2Items").owlCarousel({
+                    autoPlay: 20000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: false,
+                    autoHeight: false,
+                    itemsDesktop: [1921, 2],
+                    itemsDesktopSmall: [1024, 2],
+                    itemsTablet: [768, 1],
+                    itemsMobile: [479, 1]
+                });
+            };
+
+            if ($(".home_lasttodaynextmatches_sm_xs").length) {
+                $(".home_lasttodaynextmatches_sm_xs").owlCarousel({
+                    autoPlay: 20000,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 2000,
+                    singleItem: true,
+                    autoHeight: false,
+                    afterInit: Div_LastTodayNextMatches_sm_xs_SetInitialItem
+                });
+            };
+
+            if ($("#HF_CompetitionIsNotOver").val() === 1) {
+                $(".DIV_PlayerRanking_Homepage").owlCarousel({
+                    autoPlay: 120000,
+                    items: 3,
+                    stopOnHover: true,
+                    navigation: false,
+                    paginationSpeed: 1000,
+                    goToFirstSpeed: 2000,
+                    rewindSpeed: 20000,
+                    singleItem: false,
+                    autoHeight: false,
+                    itemsDesktop: [1921, 3],
+                    itemsDesktopSmall: [1024, 2],
+                    itemsTablet: [768, 2],
+                    itemsMobile: [600, 1]
+                });
+            };
+
+            $(".DIV_MilestoneRanking_Homepage").owlCarousel({
+                autoPlay: 120000,
+                items: 4,
+                stopOnHover: true,
+                navigation: false,
+                paginationSpeed: 1000,
+                goToFirstSpeed: 2000,
+                rewindSpeed: 20000,
+                singleItem: false,
+                autoHeight: true,
+                itemsDesktop: [1921, 5],
+                itemsDesktopSmall: [1024, 3],
+                itemsTablet: [768, 2],
+                itemsMobile: [600, 2]
+            });
+
+
+            //Cookie Client Time Zone          
+            clientTimeZoneCookie();
+
+            if ($('a[href^="NewsArchive.aspx"]').length === 0) {
+                $("#Content_Main_LYR_NewsGallery").hide();
+            } else {
+                $("#Content_Main_LYR_NewsGallery").show();
+            }
+            if ($('a[href^="MediaGalleryArchive.aspx"]').length === 0) {
+                $("#Content_Main_LYR_MediaGallery").hide();
+            } else {
+                $("#Content_Main_LYR_MediaGallery").show();
+            }
+        });
+
+        function RT_LastTodayNext_Matches_Load() {
+            var rotator = getLastTodayNext_Matches_Rotator();
+            var start_item_index = $('#RT_LastTodayMatches_StartIndex').val();
+            rotator.set_currentItemIndex(start_item_index);
+        };
+        function getLastTodayNext_Matches_Rotator() {
+            return $find("RT_LastTodayNext_Matches");
+        };
+        function Div_LastTodayNextMatches_sm_xs_SetInitialItem(elem) {
+            var start_item_index = $('#RT_LastTodayMatches_StartIndex').val();
+            this.jumpTo(start_item_index);
+        };
+    </script>   
+<link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/Custom_Default_Ranking.css" rel="stylesheet" type="text/css" /><link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/Custom_Default.css" rel="stylesheet" type="text/css" /><link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/Custom_Default_MediaGallery.css" rel="stylesheet" type="text/css" /><link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/Custom_Default_News.css" rel="stylesheet" type="text/css" /><link href="https://dataprojectstoragewe.blob.core.windows.net:443/micrositesettings/default/Styles/Custom_default_Colors.css" rel="stylesheet" type="text/css" /><link href="/WebResource.axd?d=rhRRvYQTYv6mNRHqzCKJ7tx2vxNkbIGBeQw94TrQEprbNxyqdTKvfdztb8VE9T7w1Rtr8BSCSJDPbIDbNWyD9UY-G5WzUqS9i5vck7StRMbZ3T-uCkv4iaNFj3H0K-jhhoEZRgvNjYtj2pVYqAIjYw2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=vsKpXOsoEwDUfVug9KOqSs7yA6QcMCvNncNbndvg31j0SLUGVoscRT_D-SO6sAepi_WnkwyZyr0K07OR7-SFSmTPVlrb_vqy-4aPUngEguvAiWpBBQuNpv24HkLOZV-30&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=ZC6OEr9O6Jail1KZRYsAMsLL-tOA2wzBSX1mADYCqdUf86S0Vvfzm9a0R0MRahC4Llz7OaDixKEq81BNNoMXsph3fsYFlhpDZx42D224lHcs8c7LiCA72W9lFoDhigR8Ar_gWCfHOYW-DnTn7HFmf3frnJQlbNJE2eoL_roF2lI1&amp;t=639107154516525994" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=VdPoLqp1pEU6N0-IfFplZPoSX7vNjzDcnUPYZjq18iaFtJd978c7qm3H8QUTIAXgFLxulJ7Kva-A7RauEuIqBa4qpegVUGpwvgpObXSRlU-Kpn5ta0I61cMUg_hEsxJxCGcZ3q07fElsQIymRZOn_w2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=6d0ORl_GDQ8il0vfaye5YaiBO-NUwD_1PfjrR26VeQ-gqaKb0Ztbn4Fd_ZlZ8mRowF5N0mz40_StdZk0xTZg08-pcrV0rX5Qd3MWxT-Cl0C-gW2uWVMImZBa5teq3oOg33WCuN4pfBCyebdzv7nhsA2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=IofsjZKyWN-1hQz19KmVPdRoQyGEZ00ddThBEcN9SxbDVyl5qpHF3JhI8yiu0OTeG8FZZ4yGcgW9qKJUSFtVJGHnZFoAf5LKqkzYwaAbsPukQCvFN016qXAnJQb-odNrCv_HqE5tnQE5vfNDzhA-4Q2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=jATR2aT4MP7vIvfz8UagJKCS-phxXtsqlW6k1BVlqZvQOakLYQ9m1ZWjQw5t9hr1H9ggD92Ft2djz1eDmOLKWu_2wPLsSANCXU1ss4OudzUNqWbvJhyKfmuVjy-zQozB9BYkpJZwtO75ydGHssF6KQ2&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=-4fG9-3vmvMxWeRI2y5Byjt-78obU2XCmWpjgsr69aX7StH9gsLKfiMdnBPjABINfzKOnt_pAG6qPyyG2qP-yy5cvwzKKHrdFt23PCrX7aiD9euRd_1Wa7Yk4nVq0eYPBmyDg-KFTChTC5SvRzoQIR9ZQjWA4hb68BxCofD_Y5s1&amp;t=639107154516525994" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /><link href="/WebResource.axd?d=urCACUaUZeT6oPoIZXShblm5WFzmBsd3vJs2_NwA-deQ-y1NY1Wf_Ql38mJrZd26lDbepo2IWBnCCMvtPw4IjT7rapaifkb9g0mI_3vMMNmZKbfKrkBOzylhqNlaTXkD0&amp;t=639107154509633021" type="text/css" rel="stylesheet" class="Telerik_stylesheet" /></head>
+
+<body id="BODY_MasterPage">
+    <form method="post" action="./CompetitionHome.aspx?ID=2" id="form1">
+<div class="aspNetHidden">
+<input type="hidden" name="RadScriptManager1_TSM" id="RadScriptManager1_TSM" value="" />
+<input type="hidden" name="RadStyleSheetManager1_TSSM" id="RadStyleSheetManager1_TSSM" value="" />
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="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" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['form1'];
+if (!theForm) {
+    theForm = document.form1;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZDdCLg2gLosbcQMHKFnU01hf42HyC8cxrPKUTtGPWE9XoTpMN6MWuRmpcdB6KGln4g2&amp;t=639256397480000000" type="text/javascript"></script>
+
+
+<script src="https://gnvf-web.dataproject.com/GoogleAnalytics/gnvf.js" type="text/javascript"></script>
+<script src="https://gnvf-web.dataproject.com/js/cookiebannerMasterPage.js" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=RadScriptManager1_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a39dc0f0b-b5e9-4901-bc67-ede7f0e4b1cd%3aea597d4b%3ab25378d2%3bTelerik.Web.UI%2c+Version%3d2021.1.224.45%2c+Culture%3dneutral%2c+PublicKeyToken%3d121fae78165ba3d4%3aen-GB%3a668347d1-93a2-4485-86a0-60eda4ba4fe2%3a16e4e7cd%3a33715776%3af7645509%3a24ee1bba%3ae330518b%3a2003d0b8%3ac128760b%3a88144a7a%3a1e771326%3ac8618e41%3a1a73651d%3a333f8d94%3a897c7e7a%3af46195d3%3aaa288e2d%3ab092aa46%3aed16cbdc" type="text/javascript"></script>
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="E7A944B4" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="AmAa0xSTHOAzxcsFdDz3I64ZRiLGg6mGAMkGuj86FWncrmU5oomeARDReYKcbXO/hj/IdSLOUXQPOGOtsBS+HEBIi3oeJ35N1LYy8OWZBVTFcN9EahAdEieIOcsF8S9MQJDou794DOQPquaLvxYFbD9071+xWeTLC3Ro/5YE2gGuOcu5iEIa1RhyAneV5fo2TQh/AKLdTpMwcV68dCdHM5Ijz1obeXU+1ral6zWThkJZtT1tCjICwA4PPpdy6xdMOIuSbNnjGdLt95DBQWUzdHnZmD814M4EtUVF/uUpVcTkt4ujZPZYuAcB3MX+BUxKFTzLKKbRkDcdssxCJb44Iw==" />
+</div>
+        <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl00$RadScriptManager1', 'form1', ['tctl00$Content_Main$RadAjaxManager1SU','Content_Main_RadAjaxManager1SU'], [], [], 90, 'ctl00');
+//]]>
+</script>
+
+        
+        <style>
+            .iframe-overlay {
+                background-color: rgba(1, 1, 1, 0);
+                bottom: 0;
+                left: 0;
+                position: fixed;
+                right: 0;
+                top: 0;
+                z-index: 99999;
+            }
+        </style>
+        
+        <div class="Master_Container">
+	<div id="DIV_AllContent" class="allContent">
+		<div class="t-row-wrap masterpage_header">
+			<div id="LYR_CompetitionDescription" class="t-container t-container-fluid t-hidden-xs t-hidden-sm">
+				
+                                        <h2 class="CompetitionDescription_Header">
+                                            
+                                        </h2>
+                                    
+			</div>
+		</div><div class="t-row-wrap RPL_Row_Menu">
+			<div id="LYR_Menu" class="t-container t-container-fluid" style="padding: 0;">
+				<div class="t-col t-col-11 t-col-md-10 t-hidden-xs t-hidden-sm RPL_ColumnPadding_Zero">
+					
+                                            <div tabindex="0" id="ctl00_RM_CompetitionArea_Main" class="RadMenu RadMenu_Bootstrap MainMenu" style="z-index: 100">
+						<!-- 2021.1.224.45 --><ul class="rmRootGroup rmRoundedCorners rmShadows rmHorizontal">
+							<li class="rmItem rmFirst"><a class="rmLink rmRootLink rmSelected" href="CompetitionHome.aspx?ID=2"><span class="rmText">Home</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionMatches.aspx?ID=2"><span class="rmText">Matches</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionStandings.aspx?ID=2"><span class="rmText">Standing</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionTeamSearch.aspx?ID=2"><span class="rmText">Teams</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="CompetitionPlayerSearch.aspx?ID=2"><span class="rmText">Players</span></a></li><li class="rmItem "><a class="rmLink rmRootLink" href="History.aspx?ID=2"><span class="rmText">History</span></a></li><li class="rmItem rmLast"><a class="rmLink rmRootLink" href="javascript:void(0);"><span class="rmText">Live Score</span></a></li>
+						</ul><input id="ctl00_RM_CompetitionArea_Main_ClientState" name="ctl00_RM_CompetitionArea_Main_ClientState" type="hidden" />
+					</div>
+                                        
+				</div><div class="t-col t-col-3 t-col-xs-2 t-col-sm-2 t-hidden-md t-hidden-lg t-hidden-xl">
+					
+                                            <div id="MobileNav" class="MobileMenu">
+                                                <div tabindex="0" id="ctl00_RM_CompetitionArea_Mobile" class="RadMenu RadMenu_Default" style="z-index: 100">
+						<span class="rmRootToggle"></span><div class="RadMenuPopup RadMenuPopup_Default">
+							<div class="rmSlide">
+								<ul class="rmGroup rmRootGroup">
+									<li class="rmItem"><a class="rmLink" href="CompetitionHome.aspx?ID=2">Home</a></li><li class="rmItem"><a class="rmLink" href="CompetitionMatches.aspx?ID=2">Matches</a></li><li class="rmItem"><a class="rmLink" href="CompetitionStandings.aspx?ID=2">Standing</a></li><li class="rmItem"><a class="rmLink" href="CompetitionTeamSearch.aspx?ID=2">Teams</a></li><li class="rmItem"><a class="rmLink" href="CompetitionPlayerSearch.aspx?ID=2">Players</a></li><li class="rmItem"><a class="rmLink" href="History.aspx?ID=2">History</a></li><li class="rmItem"><a class="rmLink" href="javascript:void(0);">Live Score</a></li>
+								</ul>
+							</div>
+						</div><input id="ctl00_RM_CompetitionArea_Mobile_ClientState" name="ctl00_RM_CompetitionArea_Mobile_ClientState" type="hidden" />
+					</div>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-10 t-col-xs-10 t-col-sm-10 t-hidden-md t-hidden-lg t-hidden-xl RPL_ColumnPadding_Zero">
+					
+                                            <div style="width: 100%;">
+                                                <h2 class="CompetitionDescription_Header" style="margin: 12px 0 0 10px !important;">
+                                                    
+                                                </h2>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-1 t-col-md-2 t-hidden-xs t-hidden-sm" style="padding-top: 9px; text-align: right;">
+					
+                                            <div id="RadComboCulture" class="RadComboBox RadComboBox_Bootstrap RCB_Culture_en-GB" style="width:90px;">
+						<span class="rcbInner"><input name="ctl00$RadComboCulture" type="text" class="rcbInput radPreventDecorate" id="RadComboCulture_Input" value="EN" /><button class="rcbActionButton" tabindex="-1" type="button"><span id="RadComboCulture_Arrow" class="p-icon p-i-arrow-60-down"></span><span class="rcbButtonText">select</span></button></span><div class="rcbSlide" style="z-index:6000;display:none;"><div id="RadComboCulture_DropDown" class="RadComboBoxDropDown RadComboBoxDropDown_Bootstrap "><div class="rcbScroll rcbWidth rcbNoWrap"><ul class="rcbList"><li class="rcbItem"><img alt="" src="Images/Flags_24/en-gb.png" class="rcbImage" />EN</li><li class="rcbItem"><img alt="" src="Images/Icons/arrow-down.png" class="rcbImage" />More..</li></ul></div></div></div><input id="RadComboCulture_ClientState" name="RadComboCulture_ClientState" type="hidden" />
+					</div>
+                                        
+				</div>
+			</div>
+		</div><div class="t-row-wrap RPL_Row_Content_Main">
+			<div id="LYR_ContentMain" class="t-container t-container-fluid" style="padding: 0;">
+				<div class="t-col t-col-12 RPL_Column_Content_Main">
+					
+                                            
+    <div id="Content_Main_LoadingPanel1" style="display:none;">
+						
+    
+					</div>
+    <div id="Content_Main_RadAjaxManager1SU">
+						<span id="ctl00_Content_Main_RadAjaxManager1" style="display:none;"></span>
+					</div>
+    <br />
+
+    <div id="Content_Main_RPL_Main" class="t-container t-container-fluid">
+						<div id="Content_Main_LYR_CompetitionOver" class="t-row" style="margin-bottom:10px;">
+							<div id="Content_Main_LYC_CompetitionOver" class="t-col t-col-12 RPL_ColumnPadding_Zero">
+								
+                    <div id="Content_Main_DIV_CompetitionOver" style=" width:100%;">
+                    </div>
+                
+							</div>
+						</div>
+					</div>
+   
+    <input type="hidden" name="ctl00$Content_Main$RT_LastTodayMatches_StartIndex" id="RT_LastTodayMatches_StartIndex" />
+    <input type="hidden" name="ctl00$Content_Main$HF_MediaCount" id="HF_MediaCount" value="0" />
+    <input type="hidden" name="ctl00$Content_Main$HF_NewsCount" id="HF_NewsCount" value="0" />
+    <input type="hidden" name="ctl00$Content_Main$HF_CompetitionIsNotOver" id="HF_CompetitionIsNotOver" value="1" />
+
+                                        
+				</div>
+			</div>
+		</div><div id="DIV_Separator" style="height: 55px;"></div><div class="t-row-wrap footer">
+			<div id="LYR_DefaultFooter" class="t-container t-container-fluid">
+				<div class="t-col t-col-4 t-col-xs-4 t-col-sm-4 t-hidden-md t-hidden-lg t-hidden-xl" style="padding-top: 3px; text-align: left;">
+					
+                                            <div id="RadComboCulture_sm" class="RadComboBox RadComboBox_Bootstrap RCB_Culture_en-GB" style="width:90px;border: 1px solid #999999">
+						<span class="rcbInner"><input name="ctl00$RadComboCulture_sm" type="text" class="rcbInput radPreventDecorate" id="RadComboCulture_sm_Input" value="EN" /><button class="rcbActionButton" tabindex="-1" type="button"><span id="RadComboCulture_sm_Arrow" class="p-icon p-i-arrow-60-down"></span><span class="rcbButtonText">select</span></button></span><div class="rcbSlide" style="z-index:6000;display:none;"><div id="RadComboCulture_sm_DropDown" class="RadComboBoxDropDown RadComboBoxDropDown_Bootstrap "><div class="rcbScroll rcbWidth rcbNoWrap"><ul class="rcbList"><li class="rcbItem"><img alt="" src="Images/Flags_24/en-gb.png" class="rcbImage" />EN</li><li class="rcbItem"><img alt="" src="Images/Icons/arrow-down.png" class="rcbImage" />More..</li></ul></div></div></div><input id="RadComboCulture_sm_ClientState" name="RadComboCulture_sm_ClientState" type="hidden" />
+					</div>
+                                        
+				</div><div class="t-col t-col-12 t-hidden-xs t-hidden-sm">
+					
+                                            <div style="float: right; padding-right: 15px; padding-top: 6px;">
+                                                <a href="https://www.dataproject.com" title="Data Project - Sport Software" target="_blank">
+                                                    <img src="../Images/LogoDPNew.png" align="absmiddle" border="0" alt="Data Project Sport Software" width="120" />
+                                                </a>
+                                            </div>
+                                            <div style="float: right; padding-right: 10px; line-height: 40px; font-size: 15px;" class="Footer_Text">
+                                                Web Competition Site © 2026 by
+                                            </div>
+                                            <div style="float: left; padding-right: 10px; line-height: 40px; font-size: 15px;" class="Footer_Text">
+                                                <a target="_blank" href="Privacy.aspx">PRIVACY POLICY</a>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-4 t-col-xs-4 t-col-sm-4 t-hidden-md t-hidden-lg t-hidden-xl">
+					
+                                            <div style="padding-top: 9px;">
+                                                <a href="https://www.dataproject.com" title="Data Project - Sport Software" target="_blank">
+                                                    <img src="../Images/LogoDPNew.png" align="absmiddle" border="0" alt="Data Project Sport Software" width="100" />
+                                                </a>
+                                            </div>
+                                        
+				</div><div class="t-col t-col-4 t-col-xs-4 t-col-sm-4 t-hidden-md t-hidden-lg t-hidden-xl">
+					
+                                            <div style="display: flex; align-items: center; justify-content: flex-end; font-size: 12px; height: 40px;">
+                                                <a target="_blank" href="Privacy.aspx">PRIVACY POLICY</a>
+                                            </div>
+                                        
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+        <input type="hidden" name="ctl00$HF_LiveScoreLiveMatches" id="HF_LiveScoreLiveMatches" value="0" />
+        <input type="hidden" name="ctl00$HF_ThereAreStats" id="HF_ThereAreStats" value="False" />
+        <input type="hidden" name="ctl00$HF_ShowMilestonesHistory" id="HF_ShowMilestonesHistory" value="True" />
+        <input type="hidden" name="ctl00$HF_MenuTeamsEnabled" id="HF_MenuTeamsEnabled" value="True" />
+        <input type="hidden" name="ctl00$HF_MenuPlayersEnabled" id="HF_MenuPlayersEnabled" value="True" />
+        <input type="hidden" name="ctl00$HF_PhaseIDDefault" id="HF_PhaseIDDefault" value="0" />
+        <input type="hidden" name="ctl00$HF_MicrositeTeamEnabled_TeamID" id="HF_MicrositeTeamEnabled_TeamID" value="0" />
+        <div class="masterpage_header" style="display: none;"></div>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('RadScriptManager1_TSM');Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadMenu, {"_childListElementCssClass":null,"_skin":"Bootstrap","attributes":{},"clientStateFieldID":"ctl00_RM_CompetitionArea_Main_ClientState","collapseAnimation":"{\"duration\":450}","enableRoundedCorners":true,"enableShadows":true,"expandAnimation":"{\"duration\":450}","itemData":[{"navigateUrl":"CompetitionHome.aspx?ID=2","cssClass":"rmSelected"},{"navigateUrl":"CompetitionMatches.aspx?ID=2"},{"navigateUrl":"CompetitionStandings.aspx?ID=2"},{"navigateUrl":"CompetitionTeamSearch.aspx?ID=2"},{"navigateUrl":"CompetitionPlayerSearch.aspx?ID=2"},{"navigateUrl":"History.aspx?ID=2"},{"navigateUrl":"javascript:void(0);"}]}, null, null, $get("ctl00_RM_CompetitionArea_Main"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadMenu, {"_childListElementCssClass":"rmGroup rmRootGroup","_flow":0,"_renderMode":4,"_skin":"Default","attributes":{},"clientStateFieldID":"ctl00_RM_CompetitionArea_Mobile_ClientState","collapseAnimation":"{\"duration\":450}","enableRoundedCorners":true,"enableShadows":true,"expandAnimation":"{\"duration\":450}","itemData":[{"navigateUrl":"CompetitionHome.aspx?ID=2"},{"navigateUrl":"CompetitionMatches.aspx?ID=2"},{"navigateUrl":"CompetitionStandings.aspx?ID=2"},{"navigateUrl":"CompetitionTeamSearch.aspx?ID=2"},{"navigateUrl":"CompetitionPlayerSearch.aspx?ID=2"},{"navigateUrl":"History.aspx?ID=2"},{"navigateUrl":"javascript:void(0);"}]}, null, null, $get("ctl00_RM_CompetitionArea_Mobile"));
+});
+
+var callBackFrameUrl='/WebResource.axd?d=beToSAE3vdsL1QUQUxjWdQBo0LU_z5_jw_n9ZXUvNEvZbmZ2Ah-nxb2_vib4KYiNGhsz7w8MdMkNiWyauLHOPQ2&t=639256397480000000';
+WebForm_InitCallback();Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadComboBox, {"_dropDownWidth":0,"_height":0,"_postBackReference":"__doPostBack(\u0027ctl00$RadComboCulture\u0027,\u0027arguments\u0027)","_renderMode":2,"_skin":"Bootstrap","_text":"EN","_uniqueId":"ctl00$RadComboCulture","_value":"en-GB","clientStateFieldID":"RadComboCulture_ClientState","collapseAnimation":"{\"type\":18}","expandAnimation":"{\"type\":17}","itemData":[{"value":"en-GB","selected":true,"imageUrl":"Images/Flags_24/en-gb.png"},{"value":"+","imageUrl":"Images/Icons/arrow-down.png"}],"localization":"{\"AllItemsCheckedString\":\"All items checked\",\"ItemsCheckedString\":\"items checked\",\"CheckAllString\":\"Check All\"}","markFirstMatch":true,"selectedIndex":0}, {"load":OnClientLoadHandler}, null, $get("RadComboCulture"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadAjaxLoadingPanel, {"initialDelayTime":0,"isSticky":false,"minDisplayTime":0,"skin":"","uniqueID":"ctl00$Content_Main$LoadingPanel1","zIndex":90000}, null, null, $get("Content_Main_LoadingPanel1"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadAjaxManager, {"_updatePanels":"","ajaxSettings":[],"clientEvents":{OnRequestStart:"",OnResponseEnd:""},"defaultLoadingPanelID":"","enableAJAX":true,"enableHistory":false,"links":[],"styles":[],"uniqueID":"ctl00$Content_Main$RadAjaxManager1","updatePanelsRenderMode":0}, null, null, $get("ctl00_Content_Main_RadAjaxManager1"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadComboBox, {"_dropDownWidth":0,"_height":0,"_postBackReference":"__doPostBack(\u0027ctl00$RadComboCulture_sm\u0027,\u0027arguments\u0027)","_renderMode":2,"_skin":"Bootstrap","_text":"EN","_uniqueId":"ctl00$RadComboCulture_sm","_value":"en-GB","attributes":{},"clientStateFieldID":"RadComboCulture_sm_ClientState","collapseAnimation":"{\"type\":18}","expandAnimation":"{\"type\":17}","itemData":[{"value":"en-GB","selected":true,"imageUrl":"Images/Flags_24/en-gb.png"},{"value":"+","imageUrl":"Images/Icons/arrow-down.png"}],"localization":"{\"AllItemsCheckedString\":\"All items checked\",\"ItemsCheckedString\":\"items checked\",\"CheckAllString\":\"Check All\"}","markFirstMatch":true,"selectedIndex":0}, {"load":OnClientLoadHandler}, null, $get("RadComboCulture_sm"));
+});
+//]]>
+</script>
+</form>
+</body>
+</html>

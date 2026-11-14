@@ -1,0 +1,9 @@
+node_modules
+dist
+.wrangler
+.superpowers
+.idea
+app/public/archive
+.DS_Store
+.env.local
+.dev.vars
