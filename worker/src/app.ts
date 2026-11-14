@@ -1,8 +1,8 @@
 import { Hono, type Context } from 'hono';
 import {
-  classifyStatus, parseCompetitionHome, parseMatchDetail, parseMatches, parsePlayer, parseStandings,
-  parseTeam, parseTeamList, seasonFromMatches, urls,
-  type ApiEnvelope, type Competition, type LiveMatch, type Match, type MatchDetail, type PlayerListItem,
+  DISCOVERY, classifyStatus, parseCompetitionHome, parseMatchDetail, parseMatches, parsePlayer, parseStandings,
+  parseTeam, parseTeamList, seasonFromMatches, sortCompetitions, urls,
+  type ApiEnvelope, type Competition, type DiscoveryConfig, type LiveMatch, type Match, type MatchDetail, type PlayerListItem,
 } from '@gnvf/parser';
 import { cached, combine, type Store } from './cache';
 
@@ -13,11 +13,12 @@ export interface Deps {
   appOrigin: string;
   /** Resolves false when the client has used up its request budget. */
   rateLimit(clientKey: string): Promise<boolean>;
+  config?: DiscoveryConfig;
 }
 
 /** Seconds each kind of upstream page may be served from cache. */
 export const TTL = {
-  live: 20, matches: 30, standings: 60, match: 30, matchFinished: 86_400, team: 3_600, player: 3_600, home: 3_600,
+  live: 20, matches: 30, competitions: 86_400, standings: 60, match: 30, matchFinished: 86_400, team: 3_600, player: 3_600, home: 3_600,
 } as const;
 
 const DEV_ORIGIN = 'http://localhost:5173';
@@ -63,6 +64,31 @@ export function createApp(deps: Deps) {
       season: h.data.season ?? seasonFromMatches(list),
       status: classifyStatus(list, localNow().slice(0, 10)),
     });
+  };
+
+  const config = deps.config ?? DISCOVERY;
+
+  /** Every competition that has teams: the known ids plus a few above the highest, in case a new one opened. */
+  const competitions = async (): Promise<ApiEnvelope<Competition[]>> => {
+    const env = await cached<{ list: Competition[]; complete: boolean }>(
+      ctx,
+      'competitions',
+      // A list built while some pages were failing is retried soon rather than kept for a day.
+      (d) => (d.complete ? TTL.competitions : 300),
+      async () => {
+        const top = Math.max(...config.knownIds);
+        const probes = Array.from({ length: config.probeAhead }, (_, i) => top + 1 + i);
+        const settled = await Promise.allSettled([...config.knownIds, ...probes].map((id) => competition(id)));
+        const list = settled
+          .filter((r): r is PromiseFulfilledResult<ApiEnvelope<Competition>> => r.status === 'fulfilled')
+          .map((r) => ({ ...r.value.data, ...config.overrides[r.value.data.id] }));
+        if (list.length === 0) throw new Error('no competition could be read');
+        // An id without teams is an ordinary "not found"; any other failure means the list has a gap.
+        const complete = settled.every((r) => r.status === 'fulfilled' || r.reason instanceof NotFound);
+        return { list: sortCompetitions(list), complete };
+      },
+    );
+    return { ...env, data: env.data.list };
   };
 
   const defaultPid = async (id: number, given: number | null) =>
@@ -167,6 +193,7 @@ export function createApp(deps: Deps) {
 
   const id = (c: Context) => num(c.req.param('id'));
 
+  route('/api/competitions', 3_600, () => competitions());
   route('/api/c/:id', TTL.matches, (c) => competition(id(c)));
   route('/api/c/:id/matches', TTL.matches, async (c) =>
     matches(id(c), await defaultPid(id(c), optNum(c.req.query('pid')))),

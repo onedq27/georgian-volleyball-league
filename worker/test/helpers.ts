@@ -16,7 +16,7 @@ export function fixtureFor(url: string): string | null {
     if (id === '12') return fx('home-12.html');
     return fx('home-empty.html');
   }
-  if (u.pathname === '/CompetitionMatches.aspx' && id === '15') return fx('matches-15-23.html');
+  if (u.pathname === '/CompetitionMatches.aspx') return id === '15' ? fx('matches-15-23.html') : '<html></html>';
   if (u.pathname === '/CompetitionStandings.aspx' && id === '15') return fx('standings-15-23.html');
   if (u.pathname === '/CompetitionTeamDetails.aspx') return fx('team-66-15.html');
   if (u.pathname === '/PlayerDetails.aspx') return fx('player-1008.html');
@@ -39,6 +39,7 @@ export function harness(overrides: Partial<Deps> = {}) {
       if (body === null) throw new Error(`no fixture for ${url}`);
       return body;
     },
+    config: { knownIds: [15, 16, 12], probeAhead: 0, overrides: {} },
     store: memoryStore(),
     now: () => clock,
     appOrigin: APP_ORIGIN,
