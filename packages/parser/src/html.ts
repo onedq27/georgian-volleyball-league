@@ -76,14 +76,31 @@ export function teamIdFromLogo(s: string | null | undefined): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** `07/11/2026 - 14:00` → `2026-11-07T14:00`; midnight means "time not set" → date only. */
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/**
+ * `07/11/2026 - 14:00` or `07 November 2026 - 14:00` → `2026-11-07T14:00`.
+ * Midnight means "time not set" upstream → date only.
+ */
 export function parseDateTime(raw: string | null | undefined): string | null {
   const t = clean(raw);
   if (!t) return null;
-  const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s*-?\s*(\d{1,2}):(\d{2}))?/.exec(t);
-  if (!m) return null;
-  const date = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-  if (m[4] === undefined) return date;
-  const time = `${m[4].padStart(2, '0')}:${m[5]}`;
+  let day: string, month: string, year: string, rest: string;
+  const numeric = /(\d{1,2})\/(\d{1,2})\/(\d{4})(.*)$/.exec(t);
+  const named = /(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})(.*)$/.exec(t);
+  if (numeric) {
+    [, day, month, year, rest] = numeric;
+  } else if (named) {
+    const idx = MONTHS.indexOf(named[2].toLowerCase());
+    if (idx < 0) return null;
+    [, day, , year, rest] = named;
+    month = String(idx + 1);
+  } else {
+    return null;
+  }
+  const date = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  const tm = /(\d{1,2}):(\d{2})/.exec(rest);
+  if (!tm) return date;
+  const time = `${tm[1].padStart(2, '0')}:${tm[2]}`;
   return time === '00:00' ? date : `${date}T${time}`;
 }

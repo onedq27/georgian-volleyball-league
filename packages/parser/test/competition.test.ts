@@ -21,6 +21,22 @@ describe('parseCompetitionHome', () => {
     expect(w.teamIds).toHaveLength(8);
   });
 
+  it('reads several named phases and leaves an absent season null', () => {
+    const c = parseCompetitionHome(fx('home-12.html'), 12)!;
+    expect(c.name).toBe('High League _ MEN');
+    expect(c.season).toBeNull();
+    expect(c.gender).toBe('men');
+    expect(c.phases).toEqual([
+      { pid: 15, name: 'High League _ Phase 1 MEN' },
+      { pid: 19, name: 'Semi Finals _ High League Men' },
+      { pid: 21, name: 'Finals High League Men' },
+    ]);
+  });
+
+  it('gives a single unnamed phase a null name', () => {
+    expect(parseCompetitionHome(fx('home-15.html'), 15)!.phases).toEqual([{ pid: 23, name: null }]);
+  });
+
   it('returns null for a competition id without teams', () => {
     expect(parseCompetitionHome(fx('home-empty.html'), 2)).toBeNull();
     expect(parseCompetitionHome('<html></html>', 2)).toBeNull();

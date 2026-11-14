@@ -47,6 +47,9 @@ export interface PlayerDetail extends RosterPlayer {
   statTables: StatTable[];
 }
 export interface MatchDetail extends Match {
+  city: string | null;
+  /** Upstream flag; the federation has not published statistics for any match sampled so far. */
+  hasStats: boolean;
   referees: string[]; statTables: StatTable[];
   playByPlay: { set: number; home: number; away: number; text: string | null }[];
 }

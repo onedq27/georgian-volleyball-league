@@ -25,12 +25,17 @@ export function parseCompetitionHome(html: string, id: number): Omit<Competition
   // The same title is rendered several times, once truncated; the longest is the real one.
   const name = headers.sort((a, b) => b.length - a.length)[0] ?? `Competition ${id}`;
 
-  const pids = [
-    ...new Set(
-      [...decode(html).matchAll(/Competition(?:Matches|Standings)\.aspx\?ID=\d+&PID=(\d+)/g)].map((m) => Number(m[1])),
-    ),
-  ];
-  const phases: Phase[] = pids.map((pid) => ({ pid, name: null }));
+  const phases: Phase[] = [];
+  for (const a of doc.root.querySelectorAll('a')) {
+    const href = decode(a.getAttribute('href') ?? '');
+    const m = /Competition(?:Matches|Standings)\.aspx\?ID=\d+&PID=(\d+)/.exec(href);
+    if (!m) continue;
+    const pid = Number(m[1]);
+    if (phases.some((p) => p.pid === pid)) continue;
+    const label = clean(a.text);
+    // With a single phase the link is just the menu entry itself.
+    phases.push({ pid, name: label && !/^(matches|standings?)$/i.test(label) ? label : null });
+  }
 
   return { id, name, season: detectSeason(name), gender: detectGender(name), phases, teamIds };
 }
