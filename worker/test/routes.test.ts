@@ -61,6 +61,59 @@ describe('data routes', () => {
     expect(calls.filter((u) => u.includes('MatchStatistics.aspx'))).toHaveLength(1);
   });
 
+  it('prefers the live hub: one hub call for all matches under way, no match pages', async () => {
+    const asked: number[][] = [];
+    const { get, advance, calls } = harness({
+      liveScores: async (ids) => {
+        asked.push(ids);
+        return [
+          { matchId: 394, status: 'live', homeSets: 1, awaySets: 0, sets: [{ home: 25, away: 22 }, { home: 7, away: 9 }], currentSet: 2 },
+        ];
+      },
+    });
+    advance(21.5 * 3600_000);
+    const first = await get('/api/c/15/live');
+    expect(first.data).toEqual([
+      { matchId: 394, status: 'live', homeSets: 1, awaySets: 0, sets: [{ home: 25, away: 22 }, { home: 7, away: 9 }], currentSet: 2 },
+    ]);
+    expect(asked).toEqual([[394]]);
+    expect(calls.some((u) => u.includes('MatchStatistics.aspx'))).toBe(false);
+    advance(10_000);
+    await get('/api/c/15/live');
+    expect(asked).toHaveLength(1); // within 20 s the hub is not asked again
+    advance(15_000);
+    await get('/api/c/15/live');
+    expect(asked).toHaveLength(2);
+  });
+
+  it('leaves out matches the hub still reports as not started', async () => {
+    const { get, advance } = harness({
+      liveScores: async () => [{ matchId: 394, status: 'scheduled', homeSets: 0, awaySets: 0, sets: [], currentSet: null }],
+    });
+    advance(21.5 * 3600_000);
+    expect((await get('/api/c/15/live')).data).toEqual([]);
+  });
+
+  it('falls back to the match pages when the hub is unavailable', async () => {
+    const { get, advance, calls } = harness({
+      liveScores: async () => {
+        throw new Error('hub down');
+      },
+    });
+    advance(21.5 * 3600_000);
+    const live = (await get('/api/c/15/live')).data;
+    expect(live).toHaveLength(1);
+    expect(live[0]).toMatchObject({ matchId: 394, status: 'finished' });
+    expect(calls.filter((u) => u.includes('MatchStatistics.aspx'))).toHaveLength(1);
+  });
+
+  it('does not ask the hub when no match is due', async () => {
+    let asked = 0;
+    const { get } = harness({ liveScores: async () => (asked++, []) });
+    expect((await get('/api/c/15/live')).data).toEqual([]);
+    expect(asked).toBe(0);
+  });
+
   it('does not refetch upstream within the ttl, whatever the number of requests', async () => {
     const { get, calls } = harness();
     await get('/api/c/15/standings');

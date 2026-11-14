@@ -6,6 +6,6 @@ export { parseStandings } from './standings';
 export { parseTeam, parseTeamList } from './team';
 export { parsePlayer } from './player';
 export { parseMatchDetail, parseSetScores } from './match';
-export { parseLive } from './live';
+export { parseHubScores } from './live';
 export { classifyStatus, seasonFromMatches } from './classify';
 export { DISCOVERY, sortCompetitions, type DiscoveryConfig } from './config';

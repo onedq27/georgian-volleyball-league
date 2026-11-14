@@ -1,5 +1,6 @@
 import { createApp } from './app';
 import { cacheApiStore } from './cache';
+import { hubScores } from './signalr';
 import { fetchPage } from './upstream';
 
 interface RateLimiter { limit(options: { key: string }): Promise<{ success: boolean }> }
@@ -12,6 +13,7 @@ export default {
       store: cacheApiStore((caches as unknown as { default: Cache }).default),
       now: () => Date.now(),
       appOrigin: env.APP_ORIGIN,
+      liveScores: (ids) => hubScores(ids),
       rateLimit: async (key) => (env.RATE_LIMITER ? (await env.RATE_LIMITER.limit({ key })).success : true),
     });
     return app.fetch(request, env, ctx);

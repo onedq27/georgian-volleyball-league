@@ -14,6 +14,8 @@ export interface Deps {
   /** Resolves false when the client has used up its request budget. */
   rateLimit(clientKey: string): Promise<boolean>;
   config?: DiscoveryConfig;
+  /** Scores straight from the upstream live hub; when absent or failing, match pages are read instead. */
+  liveScores?(matchIds: number[]): Promise<LiveMatch[]>;
 }
 
 /** Seconds each kind of upstream page may be served from cache. */
@@ -127,11 +129,21 @@ export function createApp(deps: Deps) {
     const { home: h, parts, list } = await allMatches(id, TTL.live);
     const now = localNow();
     const candidates = list.filter((m) => mayBeLive(m, now));
-    const details = await Promise.all(candidates.map((m) => matchDetail(id, m.id!, m.cid, m.pid || null, TTL.live)));
-    const data: LiveMatch[] = details
-      .map((d) => d.data)
-      .filter((d) => d.status !== 'scheduled')
-      .map((d) => ({
+    if (candidates.length === 0) return combine([h, ...parts], []);
+    const ids = candidates.map((m) => m.id!);
+
+    const scores = await cached<LiveMatch[]>(ctx, `live:${id}:${ids.join(',')}`, TTL.live, async () => {
+      if (deps.liveScores) {
+        try {
+          return await deps.liveScores(ids);
+        } catch {
+          // fall through to the match pages
+        }
+      }
+      const details = await Promise.all(
+        candidates.map((m) => matchDetail(id, m.id!, m.cid, m.pid || null, TTL.live)),
+      );
+      return details.map(({ data: d }) => ({
         matchId: d.id!,
         status: d.status,
         homeSets: d.homeSets ?? 0,
@@ -139,7 +151,8 @@ export function createApp(deps: Deps) {
         sets: d.sets,
         currentSet: d.status === 'live' ? Math.max(d.sets.length, 1) : null,
       }));
-    return combine([h, ...parts, ...details], data);
+    });
+    return combine([h, ...parts, scores], scores.data.filter((s) => s.status !== 'scheduled'));
   };
 
   const players = async (id: number): Promise<ApiEnvelope<PlayerListItem[]>> => {

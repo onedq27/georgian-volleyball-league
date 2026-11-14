@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLive, parseMatchDetail } from '../src';
+import { parseMatchDetail } from '../src';
 import { fx } from './fx';
 
 const ctx = { matchId: 386, competitionId: 15, cid: 22, pid: 23 };
@@ -43,11 +43,5 @@ describe('parseMatchDetail', () => {
     expect(parseMatchDetail('<html></html>', ctx)).toMatchObject({
       id: 386, dateTime: null, venue: null, homeSets: null, awaySets: null, sets: [], status: 'scheduled',
     });
-  });
-});
-
-describe('parseLive', () => {
-  it('finds no live matches on the idle live page', () => {
-    expect(parseLive(fx('live-15-empty.html'))).toEqual([]);
   });
 });
