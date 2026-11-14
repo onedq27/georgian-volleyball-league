@@ -35,3 +35,15 @@ export function seasonFromMatches(matches: Match[]): string | null {
   const start = month >= 8 ? year : year - 1;
   return `${start}/${String((start + 1) % 100).padStart(2, '0')}`;
 }
+
+/**
+ * A partial score on a match from two or more days ago is not a match in progress: the
+ * federation simply never completed the entry. Such matches are shown as finished with the
+ * score that was entered.
+ */
+export function settleStaleLive(matches: Match[], today: string): Match[] {
+  const now = day(today);
+  return matches.map((m) =>
+    m.status === 'live' && m.dateTime !== null && now - day(m.dateTime) >= 2 * DAY ? { ...m, status: 'finished' } : m,
+  );
+}

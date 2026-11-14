@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyStatus, seasonFromMatches } from '../src';
+import { classifyStatus, seasonFromMatches, settleStaleLive } from '../src';
 import type { Match } from '../src';
 
 const match = (dateTime: string | null, status: Match['status']): Match => ({
@@ -43,5 +43,24 @@ describe('seasonFromMatches', () => {
   });
   it('is null without dated matches', () => {
     expect(seasonFromMatches([match(null, 'scheduled')])).toBeNull();
+  });
+});
+
+describe('settleStaleLive', () => {
+  const today = '2026-11-14';
+  it('treats a partial score left on an old match as its final result', () => {
+    const old = { ...match('2024-05-11T17:00', 'live'), homeSets: 1, awaySets: 0 };
+    const [settled] = settleStaleLive([old], today);
+    expect(settled).toMatchObject({ status: 'finished', homeSets: 1, awaySets: 0 });
+    expect(classifyStatus(settleStaleLive([old], today), today)).toBe('archive');
+  });
+  it('leaves matches of today and yesterday, and undated ones, live', () => {
+    const list = [match('2026-11-14T18:00', 'live'), match('2026-11-13T22:00', 'live'), match(null, 'live')];
+    expect(settleStaleLive(list, today).map((m) => m.status)).toEqual(['live', 'live', 'live']);
+    expect(settleStaleLive([match('2026-11-12T22:00', 'live')], today)[0].status).toBe('finished');
+  });
+  it('does not touch other matches', () => {
+    const list = [match('2024-05-11', 'finished'), match('2024-05-11', 'scheduled')];
+    expect(settleStaleLive(list, today)).toEqual(list);
   });
 });

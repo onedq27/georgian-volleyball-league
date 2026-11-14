@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APP_ORIGIN, harness } from './helpers';
+import { APP_ORIGIN, fixtureFor, harness } from './helpers';
 
 describe('data routes', () => {
   it('serves the competition', async () => {
@@ -179,6 +179,20 @@ describe('set scores in match lists', () => {
     advance(5 * 60_000);
     await get('/api/c/15/matches');
     expect(log).toHaveLength(2);
+  });
+});
+
+describe('stale partial scores', () => {
+  it('does not show a long-past match with a partial score as live', async () => {
+    const { get } = harness({
+      fetchPage: async (url) =>
+        fixtureFor(url)!
+          .replace(/(ctrl0_HF_WonSetHome" value=")3/, '$11')
+          .replace(/(ctrl0_HF_WonSetGuest" value=")1/, '$10'),
+    });
+    const m = (await get('/api/c/15/matches')).data.find((x: any) => x.id === 386);
+    expect(m).toMatchObject({ status: 'finished', homeSets: 1, awaySets: 0 }); // played 2026-11-07, today is 11-14
+    expect((await get('/api/c/15/live')).data).toEqual([]);
   });
 });
 

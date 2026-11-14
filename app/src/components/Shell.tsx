@@ -1,0 +1,90 @@
+import { useEffect } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useCompetition } from '../state/competition';
+import { t } from '../strings';
+import { CompetitionSwitcher } from './CompetitionSwitcher';
+import { OfflineBadge } from './Status';
+
+const UPSTREAM = 'https://gnvf-web.dataproject.com/CompetitionHome.aspx?ID=';
+
+const ICONS: Record<string, string> = {
+  home: 'M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10',
+  matches: 'M7 3v3M17 3v3M4 9h16M5 5.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z',
+  standings: 'M5 20V10M12 20V4M19 20v-7',
+  teams: 'M12 3 4.5 6v5.5c0 4.4 3.1 7.9 7.5 9.5 4.4-1.6 7.5-5.1 7.5-9.5V6L12 3Z',
+  players: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5',
+};
+
+const NAV = [
+  { to: '/', key: 'home', label: t.nav.home, end: true },
+  { to: '/matches', key: 'matches', label: t.nav.matches },
+  { to: '/standings', key: 'standings', label: t.nav.standings },
+  { to: '/teams', key: 'teams', label: t.nav.teams },
+  { to: '/players', key: 'players', label: t.nav.players },
+];
+
+/** Detail screens are tied to one competition; switching it returns to that section's list. */
+const LIST_OF: [RegExp, string][] = [[/^\/match\//, '/matches'], [/^\/team\//, '/teams'], [/^\/player\//, '/players']];
+
+export function Shell() {
+  const { all, competition, pid, select, setPid } = useCompetition();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  const onSelect = (id: number) => {
+    select(id);
+    const list = LIST_OF.find(([re]) => re.test(location.pathname));
+    if (list) navigate(list[1], { replace: true });
+  };
+  const showPhases = competition.phases.length > 1 && !/^\/(player|team|teams|players)/.test(location.pathname);
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="topbar-row">
+          <span className="brand">{t.appName}</span>
+          <OfflineBadge />
+          <CompetitionSwitcher all={all} current={competition} onSelect={onSelect} />
+        </div>
+        {showPhases && (
+          <div className="phases" role="tablist" aria-label={competition.name}>
+            {competition.phases.map((p, i) => (
+              <button
+                key={p.pid}
+                type="button"
+                role="tab"
+                aria-selected={p.pid === pid}
+                className={`chip${p.pid === pid ? ' chip-on' : ''}`}
+                onClick={() => setPid(p.pid)}
+              >
+                {p.name ?? `${i + 1}`}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <main className="content">
+        <Outlet />
+        <footer className="source">
+          <a href={`${UPSTREAM}${competition.id}`} target="_blank" rel="noreferrer">{t.source}</a>
+        </footer>
+      </main>
+
+      <nav className="bottomnav" aria-label={t.appName}>
+        {NAV.map((item) => (
+          <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'nav-item on' : 'nav-item')}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={ICONS[item.key]} />
+            </svg>
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  );
+}

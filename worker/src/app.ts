@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono';
 import {
   DISCOVERY, classifyStatus, parseCompetitionHome, parseMatchDetail, parseMatches, parsePlayer, parseStandings,
-  parseTeam, parseTeamList, seasonFromMatches, sortCompetitions, urls,
+  parseTeam, parseTeamList, seasonFromMatches, settleStaleLive, sortCompetitions, urls,
   type ApiEnvelope, type Competition, type DiscoveryConfig, type LiveMatch, type Match, type MatchDetail, type PlayerListItem, type SetScore,
 } from '@gnvf/parser';
 import { cached, combine, type Store } from './cache';
@@ -50,7 +50,9 @@ export function createApp(deps: Deps) {
   };
 
   const matches = (id: number, pid: number | null, ttl: number = TTL.matches) =>
-    page<Match[]>(`matches:${id}:${pid ?? 0}`, ttl, urls.matches(id, pid), (h) => parseMatches(h, id, pid ?? 0));
+    page<Match[]>(`matches:${id}:${pid ?? 0}`, ttl, urls.matches(id, pid), (h) =>
+      settleStaleLive(parseMatches(h, id, pid ?? 0), localNow().slice(0, 10)),
+    );
 
   /**
    * The matches list only carries set counts. Set scores of finished matches come from the live
