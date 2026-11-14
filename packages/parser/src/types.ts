@@ -28,8 +28,7 @@ export interface StandingRow {
   breakdown: { w30: number; w31: number; w32: number; l23: number; l13: number; l03: number };
   setRatio: number | null; pointRatio: number | null; penalty: number | null;
 }
-export interface CrossCell { homeTeamId: number; awayTeamId: number; homeSets: number; awaySets: number }
-export interface Standings { phaseName: string | null; rows: StandingRow[]; cross: CrossCell[] }
+export interface Standings { phaseName: string | null; rows: StandingRow[] }
 export interface RosterPlayer {
   id: number; number: number | null; name: string; position: string | null;
   height: number | null; birthYear: number | null;
