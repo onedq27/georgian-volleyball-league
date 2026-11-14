@@ -22,12 +22,12 @@ export function parsePlayer(html: string, playerId: number): PlayerDetail {
   add('birthPlace', t('LBL_BirthPlace'));
   add('nationality', t('Label10'));
 
-  const rows: string[][] = [];
-  for (const id of doc.idsEndingWith('_link')) {
-    const m = /^(.*_HistoryListView_ctrl\d+_)link$/.exec(id);
-    if (!m) continue;
-    rows.push(['link', 'period', 'nazSport'].map((s) => text(doc.byId(m[1] + s)) ?? '—'));
-  }
+  const rows: string[][] = doc
+    .matching(/_HistoryListView_ctrl\d+_link$/)
+    .map((link) => {
+      const prefix = link.id.slice(0, -'link'.length);
+      return ['link', 'period', 'nazSport'].map((suffix) => text(doc.byId(prefix + suffix)) ?? '—');
+    });
   const statTables: StatTable[] =
     rows.length > 0 ? [{ title: 'History', columns: ['Team', 'Period', 'Nationality'], rows }] : [];
 

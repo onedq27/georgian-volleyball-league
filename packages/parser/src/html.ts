@@ -1,31 +1,63 @@
-import { parse as parseHtml, type HTMLElement } from 'node-html-parser';
-
-export type El = HTMLElement;
+/**
+ * The upstream pages are 150–580 KB of ASP.NET markup. Building a DOM for them costs 15–40 ms of
+ * CPU, more than a free Cloudflare Worker may spend per request, so pages are read with a
+ * single-pass index of elements that carry an id, plus targeted regexes on slices.
+ */
+export interface El {
+  id: string;
+  /** Offset of the opening tag in the page. */
+  index: number;
+  /** Raw attribute text of the opening tag. */
+  attrs: string;
+  /** Text between the opening tag and the next tag (not decoded). */
+  text: string;
+  getAttribute(name: string): string | null;
+}
 
 export interface Doc {
-  root: El;
-  /** Element by exact id. */
+  html: string;
+  /** Element by exact id (first occurrence). */
   byId(id: string): El | null;
-  /** Ids ending with the given suffix, in document order. */
-  idsEndingWith(suffix: string): string[];
+  /** Elements whose id matches, in document order. */
+  matching(pattern: RegExp): El[];
+  /** Page text from this element up to the next element of `list` (or `max` characters). */
+  slice(el: El, list?: El[], max?: number): string;
+}
+
+const TAG_WITH_ID = /<[a-zA-Z][a-zA-Z0-9]*\b([^>]*?\bid="([^"]+)"[^>]*)>([^<]*)/g;
+
+export function attr(attrs: string, name: string): string | null {
+  const m = new RegExp(`(?:^|\\s)${name}="([^"]*)"`, 'i').exec(attrs);
+  return m ? decode(m[1]) : null;
 }
 
 export function load(html: string): Doc {
-  const root = parseHtml(html, { blockTextElements: { script: false, style: false, noscript: false } });
   const map = new Map<string, El>();
-  const order: string[] = [];
-  for (const el of root.querySelectorAll('[id]')) {
-    const id = el.getAttribute('id');
-    if (id && !map.has(id)) {
-      map.set(id, el);
-      order.push(id);
-    }
+  const order: El[] = [];
+  for (const m of html.matchAll(TAG_WITH_ID)) {
+    const attrs = m[1];
+    const el: El = { id: m[2], index: m.index!, attrs, text: m[3], getAttribute: (n) => attr(attrs, n) };
+    order.push(el);
+    if (!map.has(el.id)) map.set(el.id, el);
   }
   return {
-    root,
+    html,
     byId: (id) => map.get(id) ?? null,
-    idsEndingWith: (suffix) => order.filter((id) => id.endsWith(suffix)),
+    matching: (pattern) => order.filter((el) => pattern.test(el.id)),
+    slice(el, list, max = 20_000) {
+      const next = list?.find((other) => other.index > el.index);
+      return html.slice(el.index, Math.min(next ? next.index : html.length, el.index + max));
+    },
   };
+}
+
+/** Cleaned texts of every `<p>` in a piece of markup (null for empty or dash). */
+export function pTexts(markup: string): (string | null)[] {
+  return [...markup.matchAll(/<p\b[^>]*>([^<]*)/g)].map((m) => clean(m[1]));
+}
+
+export function stripTags(markup: string): string | null {
+  return clean(markup.replace(/<[^>]+>/g, ' '));
 }
 
 const ENTITIES: Record<string, string> = {

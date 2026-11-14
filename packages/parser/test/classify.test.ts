@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { classifyStatus, seasonFromMatches } from '../src';
+import type { Match } from '../src';
+
+const match = (dateTime: string | null, status: Match['status']): Match => ({
+  id: 1, key: 'm1', competitionId: 1, cid: null, pid: 1, round: null, dateTime, venue: null,
+  home: { id: 1, name: 'A', logoUrl: null }, away: { id: 2, name: 'B', logoUrl: null },
+  homeSets: status === 'scheduled' ? null : 3, awaySets: status === 'scheduled' ? null : 0, sets: [], status,
+});
+
+describe('classifyStatus', () => {
+  const today = '2026-11-14';
+  it('is current while a match is scheduled or live', () => {
+    expect(classifyStatus([match('2026-12-01', 'scheduled')], today)).toBe('current');
+    expect(classifyStatus([match(null, 'scheduled')], today)).toBe('current');
+    expect(classifyStatus([match('2026-11-14T18:00', 'live')], today)).toBe('current');
+  });
+  it('stays current for 30 days after the last result', () => {
+    expect(classifyStatus([match('2026-10-16T18:00', 'finished')], today)).toBe('current');
+    expect(classifyStatus([match('2026-10-15T18:00', 'finished')], today)).toBe('current');
+    expect(classifyStatus([match('2026-10-14T18:00', 'finished')], today)).toBe('archive');
+  });
+  it('is archive without matches', () => {
+    expect(classifyStatus([], today)).toBe('archive');
+  });
+  it('treats fixtures left unplayed for more than two weeks as abandoned', () => {
+    expect(classifyStatus([match('2026-10-31', 'scheduled')], today)).toBe('current');
+    expect(classifyStatus([match('2026-10-30', 'scheduled')], today)).toBe('archive');
+    expect(classifyStatus([match('2026-04-25T14:30', 'scheduled'), match('2026-04-22', 'finished')], today)).toBe('archive');
+  });
+});
+
+describe('seasonFromMatches', () => {
+  it('names an autumn-to-spring season after both years', () => {
+    expect(seasonFromMatches([match('2025-11-02T14:00', 'finished'), match('2026-04-20', 'finished')])).toBe('2025/26');
+  });
+  it('uses the earliest match, so a spring start belongs to the season begun the year before', () => {
+    expect(seasonFromMatches([match('2025-02-10', 'finished')])).toBe('2024/25');
+  });
+  it('is null without dated matches', () => {
+    expect(seasonFromMatches([match(null, 'scheduled')])).toBeNull();
+  });
+});

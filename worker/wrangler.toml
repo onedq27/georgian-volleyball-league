@@ -3,4 +3,14 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
+# The address the app is served from (GitLab Pages origin, no trailing slash).
 APP_ORIGIN = "http://localhost:5173"
+
+# 120 requests per minute per visitor.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 120
+  period = 60

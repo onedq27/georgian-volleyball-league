@@ -29,22 +29,20 @@ function team(doc: Doc, prefix: string, logoSuffix: string, nameSuffixes: string
 
 export function parseMatches(html: string, competitionId: number, pid: number): Match[] {
   const doc = load(html);
+  const rows = doc.matching(ROW);
   const out: Match[] = [];
   const seen = new Set<string>();
 
-  for (const rowId of doc.idsEndingWith('_MatchRow')) {
-    const m = ROW.exec(rowId);
-    if (!m) continue;
-    const [, prefix, leg, index] = m;
-    const row = doc.byId(rowId)!;
-    const rowHtml = row.outerHTML;
+  for (const row of rows) {
+    const [, prefix, leg, index] = ROW.exec(row.id)!;
+    const rowHtml = doc.slice(row, rows);
     const id = intParam(rowHtml, 'mID');
     const key = id !== null ? `m${id}` : `s${pid}-${leg}-${index}`;
     if (seen.has(key)) continue;
     seen.add(key);
 
-    const legPrefix = prefix.replace(/RADLIST_Matches_ctrl\d+_$/, '');
-    const round = clean(doc.byId(`${legPrefix}LYR_LegName`)?.text);
+    const legName = doc.byId(`${prefix.replace(/RADLIST_Matches_ctrl\d+_$/, '')}LYR_LegName`);
+    const round = legName ? clean(/<h3[^>]*>([^<]*)/.exec(doc.slice(legName, undefined, 1500))?.[1]) : null;
 
     const wonHome = int(doc.byId(`${prefix}HF_WonSetHome`)?.getAttribute('value'));
     const wonAway = int(doc.byId(`${prefix}HF_WonSetGuest`)?.getAttribute('value'));

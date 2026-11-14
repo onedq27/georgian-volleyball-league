@@ -54,7 +54,7 @@ export interface MatchDetail extends Match {
   playByPlay: { set: number; home: number; away: number; text: string | null }[];
 }
 export interface LiveMatch {
-  matchId: number; homeSets: number; awaySets: number; sets: SetScore[]; currentSet: number | null;
+  matchId: number; status: MatchStatus; homeSets: number; awaySets: number; sets: SetScore[]; currentSet: number | null;
 }
 export interface PlayerListItem extends RosterPlayer { teamId: number; teamName: string }
 export interface ApiEnvelope<T> { data: T; fetchedAt: string; stale: boolean }

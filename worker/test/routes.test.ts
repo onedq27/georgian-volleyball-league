@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import { APP_ORIGIN, harness } from './helpers';
+
+describe('data routes', () => {
+  it('serves the competition', async () => {
+    const { get } = harness();
+    const res = await get('/api/c/15');
+    expect(res.data).toMatchObject({ id: 15, gender: 'men', season: '2026/27', status: 'current' });
+    expect(res.stale).toBe(false);
+  });
+
+  it('serves standings, matches and teams', async () => {
+    const { get } = harness();
+    expect((await get('/api/c/15/standings')).data.rows).toHaveLength(10);
+    expect((await get('/api/c/15/matches')).data).toHaveLength(23);
+    const teams = (await get('/api/c/15/teams')).data;
+    expect(teams).toHaveLength(10);
+    expect(teams[0]).toMatchObject({ id: 66, name: 'Batumi M' });
+  });
+
+  it('uses the first phase when no pid is given and the given pid otherwise', async () => {
+    const { get, calls } = harness();
+    await get('/api/c/15/matches');
+    expect(calls.some((u) => u.includes('CompetitionMatches.aspx?ID=15&PID=23'))).toBe(true);
+    await get('/api/c/15/matches?pid=99');
+    expect(calls.some((u) => u.includes('CompetitionMatches.aspx?ID=15&PID=99'))).toBe(true);
+  });
+
+  it('serves a team, a player and a match', async () => {
+    const { get } = harness();
+    expect((await get('/api/c/15/team/66')).data.roster).toHaveLength(14);
+    expect((await get('/api/c/15/player/66/1008')).data.name).toBe('Abuseridze Abuser');
+    const match = (await get('/api/c/15/match/386?cid=22&pid=23')).data;
+    expect(match).toMatchObject({ id: 386, homeSets: 3, awaySets: 1 });
+    expect(match.sets).toHaveLength(4);
+  });
+
+  it('builds the player list from every team roster, tagged with the team', async () => {
+    const { get } = harness();
+    const players = (await get('/api/c/15/players')).data;
+    expect(players).toHaveLength(140); // fixture serves the same 14-player roster for all 10 teams
+    expect(players[0]).toMatchObject({ teamId: 66, teamName: 'Batumi M', name: 'Abuseridze Abuser' });
+    expect(players[139].teamId).toBe(75);
+  });
+
+  it('reports no live matches when none is in progress', async () => {
+    const { get } = harness();
+    expect((await get('/api/c/15/live')).data).toEqual([]);
+  });
+
+  it('follows a match that should be under way and reports its score from the match page', async () => {
+    const { get, advance, calls } = harness();
+    advance(21.5 * 3600_000); // 2026-11-15 13:30 in Tbilisi: match 394 was due at 13:00
+    const live = (await get('/api/c/15/live')).data;
+    expect(live).toEqual([
+      {
+        matchId: 394, status: 'finished', homeSets: 3, awaySets: 1, currentSet: null,
+        sets: [{ home: 25, away: 16 }, { home: 25, away: 20 }, { home: 19, away: 25 }, { home: 25, away: 14 }],
+      },
+    ]);
+    expect(calls.filter((u) => u.includes('MatchStatistics.aspx'))).toHaveLength(1);
+  });
+
+  it('does not refetch upstream within the ttl, whatever the number of requests', async () => {
+    const { get, calls } = harness();
+    await get('/api/c/15/standings');
+    const before = calls.length;
+    await Promise.all([get('/api/c/15/standings'), get('/api/c/15/standings'), get('/api/c/15/standings')]);
+    expect(calls.length).toBe(before);
+  });
+});
+
+describe('failure handling', () => {
+  it('serves the last good data marked stale when upstream goes down', async () => {
+    const { get, state, advance } = harness();
+    const first = await get('/api/c/15/standings');
+    state.failing = true;
+    advance(10 * 60_000);
+    const second = await get('/api/c/15/standings');
+    expect(second.stale).toBe(true);
+    expect(second.fetchedAt).toBe(first.fetchedAt);
+    expect(second.data.rows).toHaveLength(10);
+  });
+
+  it('answers 502 when upstream is down and nothing is cached', async () => {
+    const { raw, state } = harness();
+    state.failing = true;
+    const res = await raw('/api/c/15/standings');
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: 'upstream_unavailable' });
+  });
+
+  it('answers 404 for a competition without teams', async () => {
+    const { raw } = harness();
+    const res = await raw('/api/c/2');
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: 'not_found' });
+  });
+});
+
+describe('request validation', () => {
+  it.each([
+    '/api/c/abc/matches',
+    '/api/c/15/team/66;drop',
+    '/api/c/1234567/standings',
+    '/api/c/15/matches?pid=1x',
+    '/api/c/15/match/386?cid=a',
+    '/api/c/15/player/66/-1',
+  ])('rejects %s with 400', async (path) => {
+    const { raw, calls } = harness();
+    const res = await raw(path);
+    expect(res.status).toBe(400);
+    expect(calls).toEqual([]);
+  });
+
+  it('answers 404 for unknown paths without touching upstream', async () => {
+    const { raw, calls } = harness();
+    expect((await raw('/api/anything-else')).status).toBe(404);
+    expect((await raw('/https://example.com/')).status).toBe(404);
+    expect(calls).toEqual([]);
+  });
+
+  it('answers 429 when the rate limiter refuses the client', async () => {
+    const { raw, calls } = harness({ rateLimit: async () => false });
+    expect((await raw('/api/c/15/standings')).status).toBe(429);
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('cors', () => {
+  it('allows the app origin and local development only', async () => {
+    const { raw } = harness();
+    const ok = await raw('/api/c/15/standings');
+    expect(ok.headers.get('access-control-allow-origin')).toBe(APP_ORIGIN);
+    const dev = await raw('/api/c/15/standings', { Origin: 'http://localhost:5173' });
+    expect(dev.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
+    const evil = await raw('/api/c/15/standings', { Origin: 'https://evil.example' });
+    expect(evil.headers.get('access-control-allow-origin')).toBeNull();
+  });
+});

@@ -10,7 +10,7 @@ describe('parseCompetitionHome', () => {
     expect(c.season).toBe('2026/27');
     expect(c.gender).toBe('men');
     expect(c.phases.map((p) => p.pid)).toEqual([23]);
-    expect([...c.teamIds].sort()).toEqual([66, 67, 68, 69, 70, 71, 72, 73, 74, 75]);
+    expect(c.teamIds).toEqual([66, 67, 68, 69, 70, 71, 72, 73, 74, 75]);
   });
 
   it('recognises the women competition and normalises a long season', () => {
