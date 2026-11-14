@@ -1,0 +1,10 @@
+{
+  "name": "gnvf-league",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "workspaces": ["packages/*", "worker", "app", "scripts"],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "archive": "npm run archive -w scripts"
+  }
+}
