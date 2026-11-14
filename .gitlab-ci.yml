@@ -1,0 +1,57 @@
+# Tests on every push; on the default branch also deploys the Worker (Cloudflare) and the app (GitLab Pages).
+#
+# CI/CD variables to set in GitLab (Settings → CI/CD → Variables):
+#   VITE_API_BASE          address of the Worker, e.g. https://gnvf-api.<name>.workers.dev   (required)
+#   CLOUDFLARE_API_TOKEN   token with the "Edit Cloudflare Workers" template                 (optional: auto-deploys the Worker)
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare account id                                             (with the token)
+#
+# A weekly pipeline schedule (Build → Pipeline schedules) refreshes the archived seasons.
+
+image: node:22
+
+stages:
+  - test
+  - deploy
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+before_script:
+  - npm ci --cache .npm --prefer-offline
+
+test:
+  stage: test
+  script:
+    - npm test
+    - npx tsc -p packages/parser
+    - npx tsc -p worker
+    - npx tsc -p scripts
+    - npx tsc -p app
+
+worker:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CLOUDFLARE_API_TOKEN
+  script:
+    # APP_ORIGIN is the Pages origin (scheme + host), so only this app may call the Worker from a browser.
+    - APP_ORIGIN=$(echo "$CI_PAGES_URL" | sed -E 's#^(https?://[^/]+).*#\1#')
+    - cd worker
+    - npx wrangler deploy --var "APP_ORIGIN:$APP_ORIGIN"
+
+pages:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - test -n "$VITE_API_BASE" || (echo "Set the VITE_API_BASE CI/CD variable to the Worker address" && exit 1)
+    # Old seasons as static files; if the federation site is unreachable the app still works through the Worker.
+    - npm run archive || echo "archive skipped"
+    - VITE_BASE="$(echo "$CI_PAGES_URL" | sed -E 's#^https?://[^/]+##')/" npm run build -w app
+    - rm -rf public && mv app/dist public
+  artifacts:
+    paths:
+      - public
