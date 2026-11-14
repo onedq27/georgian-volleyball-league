@@ -4,10 +4,8 @@ import { formatDay, formatTime, winner } from '../lib/matches';
 import { DASH, t } from '../strings';
 import { TeamLogo } from './TeamLogo';
 
-export function matchHref(m: Pick<Match, 'id' | 'cid' | 'pid'>): string | null {
-  if (m.id === null) return null;
-  const query = [m.cid ? `cid=${m.cid}` : null, m.pid ? `pid=${m.pid}` : null].filter(Boolean).join('&');
-  return `/match/${m.id}${query ? `?${query}` : ''}`;
+export function matchHref(m: Pick<Match, 'id' | 'competitionId'>): string | null {
+  return m.id === null ? null : `/match/${m.id}?c=${m.competitionId}`;
 }
 
 export function MatchCard({ match: m }: { match: Match }) {

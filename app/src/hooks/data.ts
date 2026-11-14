@@ -1,4 +1,4 @@
-import type { ApiEnvelope, LiveMatch, Match } from '@gnvf/parser';
+import type { ApiEnvelope, Competition, LiveMatch, Match } from '@gnvf/parser';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { api, resourceKey, type Resource } from '../api';
@@ -11,6 +11,29 @@ const FRESH_MS: Record<Resource['kind'], number> = {
   teams: 3_600_000, players: 3_600_000, team: 3_600_000, player: 3_600_000,
 };
 const LIVE_INTERVAL_MS = 15_000;
+const LIST_INTERVAL_MS = 30_000;
+
+/**
+ * How often the matches list (or a match page) is re-read on a timer: only while a match is on
+ * or due. The live feed gives the running score; this is what brings in the final result.
+ */
+export function pollInterval(status: Competition['status'], matches: Match[] | undefined, now: string): number | false {
+  return status === 'current' && matches !== undefined && shouldPoll(matches, now) ? LIST_INTERVAL_MS : false;
+}
+
+/**
+ * Data of a competition in play that is far older than its refresh period means the refresh is
+ * not getting through (Worker unreachable, saved copy shown): worth telling the user.
+ */
+export function isOutdated(
+  kind: Resource['kind'],
+  status: Competition['status'],
+  fetchedAt: string | undefined,
+  nowMs: number,
+): boolean {
+  if (status !== 'current' || !fetchedAt) return false;
+  return nowMs - Date.parse(fetchedAt) > Math.max(10 * 60_000, 5 * FRESH_MS[kind]);
+}
 
 export interface ResourceState<T> {
   data: T | undefined;
@@ -23,18 +46,26 @@ export interface ResourceState<T> {
 }
 
 /** One resource of the selected competition. Pass null to load nothing. */
-export function useResource<T>(resource: Resource | null, options: { refetchInterval?: number | false } = {}): ResourceState<T> {
+export function useResource<T>(
+  resource: Resource | null,
+  options: { refetchInterval?: number | false | ((data: T | undefined) => number | false) } = {},
+): ResourceState<T> {
   const { competition } = useCompetition();
   const q = useQuery<ApiEnvelope<T>>({
     queryKey: ['resource', competition.id, competition.status, resource ? resourceKey(competition.id, resource) : null],
     queryFn: () => api.get<T>(competition, resource!),
     enabled: resource !== null,
     staleTime: resource ? FRESH_MS[resource.kind] : 0,
-    refetchInterval: options.refetchInterval ?? false,
+    refetchInterval:
+      typeof options.refetchInterval === 'function'
+        ? (query) => (options.refetchInterval as (d: T | undefined) => number | false)(query.state.data?.data)
+        : (options.refetchInterval ?? false),
   });
   return {
     data: q.data?.data,
-    stale: Boolean(q.data && (q.data.stale || q.isError)),
+    stale: Boolean(
+      q.data && (q.data.stale || q.isError || (resource && isOutdated(resource.kind, competition.status, q.data.fetchedAt, Date.now()))),
+    ),
     fetchedAt: q.data?.fetchedAt,
     isLoading: q.isLoading && resource !== null,
     isError: q.isError && !q.data,
@@ -78,8 +109,11 @@ const NONE: Match[] = [];
 
 /** Matches of the selected phase, with live scores applied. */
 export function useMatches(): ResourceState<Match[]> & { matches: Match[] } {
-  const { pid } = useCompetition();
-  const q = useResource<Match[]>({ kind: 'matches', pid });
+  const { competition, pid } = useCompetition();
+  const q = useResource<Match[]>(
+    { kind: 'matches', pid },
+    { refetchInterval: (data) => pollInterval(competition.status, data, tbilisiNow()) },
+  );
   const matches = useLiveOverlay(q.data ?? NONE);
   return { ...q, matches };
 }

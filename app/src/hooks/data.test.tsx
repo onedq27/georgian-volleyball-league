@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { api, type Resource } from '../api';
 import { competition, match } from '../lib/fixtures';
 import { CompetitionProvider } from '../state/competition';
-import { useMatches } from './data';
+import { isOutdated, pollInterval, useMatches } from './data';
 
 const envelope = <T,>(data: T) => ({ data, fetchedAt: new Date().toISOString(), stale: false });
 
@@ -68,5 +68,34 @@ describe('useMatches', () => {
     });
     expect(await screen.findByText('394 finished 3:0')).toBeInTheDocument();
     await waitFor(() => expect(asked.filter((k) => k === 'matches').length).toBeGreaterThanOrEqual(2));
+  });
+});
+
+describe('pollInterval', () => {
+  const now = '2026-11-15T14:00';
+  it('refreshes the list every 30 seconds while a match is on or due, so final results arrive', () => {
+    expect(pollInterval('current', [match({ status: 'live' })], now)).toBe(30_000);
+    expect(pollInterval('current', [match({ dateTime: '2026-11-15T13:00' })], now)).toBe(30_000);
+  });
+  it('does not refresh on a timer otherwise', () => {
+    expect(pollInterval('current', [match({ status: 'finished', dateTime: '2026-11-15T10:00' })], now)).toBe(false);
+    expect(pollInterval('current', undefined, now)).toBe(false);
+    expect(pollInterval('archive', [match({ status: 'live' })], now)).toBe(false);
+  });
+});
+
+describe('isOutdated', () => {
+  const at = (iso: string) => Date.parse(iso);
+  it('flags current data that is far older than its refresh period', () => {
+    expect(isOutdated('matches', 'current', '2026-11-14T12:00:00Z', at('2026-11-14T12:04:00Z'))).toBe(false);
+    expect(isOutdated('matches', 'current', '2026-11-14T12:00:00Z', at('2026-11-14T12:11:00Z'))).toBe(true);
+    expect(isOutdated('team', 'current', '2026-11-14T12:00:00Z', at('2026-11-14T15:00:00Z'))).toBe(false);
+    expect(isOutdated('team', 'current', '2026-11-14T12:00:00Z', at('2026-11-14T19:00:00Z'))).toBe(true);
+  });
+  it('never flags archived seasons, whose files are old by nature', () => {
+    expect(isOutdated('matches', 'archive', '2026-01-01T00:00:00Z', at('2026-11-14T12:00:00Z'))).toBe(false);
+  });
+  it('is not outdated without a timestamp', () => {
+    expect(isOutdated('matches', 'current', undefined, at('2026-11-14T12:00:00Z'))).toBe(false);
   });
 });

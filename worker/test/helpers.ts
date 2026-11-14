@@ -6,6 +6,9 @@ import { memoryStore } from '../src/cache';
 const fx = (name: string) =>
   readFileSync(fileURLToPath(new URL(`../../packages/parser/fixtures/${name}`, import.meta.url)), 'utf8');
 
+/** A genuine upstream page that simply lists nothing. */
+export const EMPTY_PAGE = '<html><head><title>Competition Site by Data Project</title></head><body></body></html>';
+
 /** Upstream URL → frozen fixture, the way the real site would answer. */
 export function fixtureFor(url: string): string | null {
   const u = new URL(url);
@@ -16,7 +19,7 @@ export function fixtureFor(url: string): string | null {
     if (id === '12') return fx('home-12.html');
     return fx('home-empty.html');
   }
-  if (u.pathname === '/CompetitionMatches.aspx') return id === '15' ? fx('matches-15-23.html') : '<html></html>';
+  if (u.pathname === '/CompetitionMatches.aspx') return id === '15' ? fx('matches-15-23.html') : EMPTY_PAGE;
   if (u.pathname === '/CompetitionStandings.aspx' && id === '15') return fx('standings-15-23.html');
   if (u.pathname === '/CompetitionTeamDetails.aspx') return fx('team-66-15.html');
   if (u.pathname === '/PlayerDetails.aspx') return fx('player-1008.html');
@@ -27,9 +30,9 @@ export function fixtureFor(url: string): string | null {
 
 export const APP_ORIGIN = 'https://example.gitlab.io';
 
-export function harness(overrides: Partial<Deps> = {}) {
+export function harness(overrides: Partial<Deps> & { start?: string } = {}) {
   const calls: string[] = [];
-  let clock = Date.parse('2026-11-14T12:00:00Z');
+  let clock = Date.parse(overrides.start ?? '2026-11-14T12:00:00Z');
   const state = { failing: false };
   const deps: Deps = {
     fetchPage: async (url) => {

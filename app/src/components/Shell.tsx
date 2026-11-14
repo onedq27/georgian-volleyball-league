@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCompetition } from '../state/competition';
 import { t } from '../strings';
 import { CompetitionSwitcher } from './CompetitionSwitcher';
@@ -35,12 +35,22 @@ export function Shell() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
+  // A link may name its competition (?c=15): switch to it before showing the screen, so a shared
+  // or reopened link never loads another season's team, player or match under the same number.
+  const [query] = useSearchParams();
+  const wanted = /^\d+$/.test(query.get('c') ?? '') ? Number(query.get('c')) : null;
+  const mismatch = wanted !== null && wanted !== competition.id && all.some((c) => c.id === wanted);
+  useEffect(() => {
+    if (mismatch) select(wanted!);
+  }, [mismatch, wanted, select]);
+
   const onSelect = (id: number) => {
     select(id);
     const list = LIST_OF.find(([re]) => re.test(location.pathname));
-    if (list) navigate(list[1], { replace: true });
+    // Detail screens belong to one competition; otherwise just drop a stale ?c= from the address.
+    navigate(list ? list[1] : location.pathname, { replace: true });
   };
-  const showPhases = competition.phases.length > 1 && !/^\/(player|team|teams|players)/.test(location.pathname);
+  const showPhases = competition.phases.length > 1 && !/^\/(player|team|teams|players|match\/)/.test(location.pathname);
 
   return (
     <div className="app">
@@ -69,7 +79,7 @@ export function Shell() {
       </header>
 
       <main className="content">
-        <Outlet />
+        {!mismatch && <Outlet />}
         <footer className="source">
           <a href={`${UPSTREAM}${competition.id}`} target="_blank" rel="noreferrer">{t.source}</a>
         </footer>

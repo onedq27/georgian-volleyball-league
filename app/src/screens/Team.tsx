@@ -5,11 +5,13 @@ import { Page } from '../components/Page';
 import { EmptyState } from '../components/Status';
 import { TeamLogo } from '../components/TeamLogo';
 import { useMatches, useResource } from '../hooks/data';
+import { useCompId, withComp } from '../state/competition';
 import { DASH, t } from '../strings';
 
 const or = (v: number | string | null) => (v === null || v === '' ? DASH : v);
 
 export function TeamView({ team, matches }: { team: TeamData; matches: Match[] }) {
+  const comp = useCompId();
   const own = matches.filter((m) => m.home.id === team.id || m.away.id === team.id);
   return (
     <>
@@ -35,7 +37,7 @@ export function TeamView({ team, matches }: { team: TeamData; matches: Match[] }
                   {team.roster.map((p) => (
                     <tr key={p.id}>
                       <td className="num">{or(p.number)}</td>
-                      <td><Link to={`/player/${team.id}/${p.id}`}>{p.name}</Link></td>
+                      <td><Link to={withComp(`/player/${team.id}/${p.id}`, comp)}>{p.name}</Link></td>
                       <td>{p.position ? (t.position[p.position] ?? p.position) : DASH}</td>
                       <td className="num">{or(p.height)}</td>
                       <td className="num">{or(p.birthYear)}</td>

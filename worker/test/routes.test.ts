@@ -22,8 +22,8 @@ describe('data routes', () => {
     const { get, calls } = harness();
     await get('/api/c/15/matches');
     expect(calls.some((u) => u.includes('CompetitionMatches.aspx?ID=15&PID=23'))).toBe(true);
-    await get('/api/c/15/matches?pid=99');
-    expect(calls.some((u) => u.includes('CompetitionMatches.aspx?ID=15&PID=99'))).toBe(true);
+    await get('/api/c/15/matches?pid=23');
+    expect(calls.filter((u) => u.includes('CompetitionMatches.aspx?ID=15&PID=23'))).toHaveLength(1);
   });
 
   it('serves a team, a player and a match', async () => {
@@ -164,7 +164,7 @@ describe('set scores in match lists', () => {
     expect(res.data.find((m: any) => m.id === 386)).toMatchObject({ homeSets: 3, awaySets: 1, sets: [] });
   });
 
-  it('asks again after five minutes for matches the hub did not know', async () => {
+  it('retries matches the hub did not know only every six hours', async () => {
     const log: number[][] = [];
     const { get, advance } = harness({
       liveScores: async (ids) => {
@@ -177,6 +177,9 @@ describe('set scores in match lists', () => {
     await get('/api/c/15/matches');
     expect(log).toHaveLength(1);
     advance(5 * 60_000);
+    await get('/api/c/15/matches');
+    expect(log).toHaveLength(1);
+    advance(6 * 3600_000);
     await get('/api/c/15/matches');
     expect(log).toHaveLength(2);
   });
@@ -193,6 +196,85 @@ describe('stale partial scores', () => {
     const m = (await get('/api/c/15/matches')).data.find((x: any) => x.id === 386);
     expect(m).toMatchObject({ status: 'finished', homeSets: 1, awaySets: 0 }); // played 2026-11-07, today is 11-14
     expect((await get('/api/c/15/live')).data).toEqual([]);
+  });
+});
+
+describe('ids that do not belong to the competition', () => {
+  it.each([
+    '/api/c/15/team/999',
+    '/api/c/15/player/999/1008',
+    '/api/c/15/matches?pid=99',
+    '/api/c/15/standings?pid=99',
+    '/api/c/15/match/999999',
+  ])('answers 404 for %s without fetching that page', async (path) => {
+    const { raw, calls } = harness();
+    const res = await raw(path);
+    expect(res.status).toBe(404);
+    expect(calls.some((u) => /TeamID=999|PlayerDetails|PID=99|mID=999999/.test(u))).toBe(false);
+  });
+});
+
+describe('a match that has just ended', () => {
+  it('stays in the live answer as finished so open screens get the final score', async () => {
+    const asked: number[][] = [];
+    const { get } = harness({
+      start: '2026-11-07T11:30:00Z', // 15:30 in Tbilisi; match 386 started at 14:00 and is finished upstream
+      liveScores: async (ids) => {
+        asked.push(ids);
+        return ids.map((matchId) => ({ matchId, status: 'finished' as const, homeSets: 3, awaySets: 1, sets: [], currentSet: null }));
+      },
+    });
+    const live = (await get('/api/c/15/live')).data;
+    expect(live.map((l: any) => l.matchId)).toContain(386);
+    expect(live.find((l: any) => l.matchId === 386).status).toBe('finished');
+  });
+
+  it('is dropped from the live answer five hours after its start', async () => {
+    const { get } = harness({ start: '2026-11-07T19:30:00Z', liveScores: async () => [] }); // 23:30 in Tbilisi
+    expect((await get('/api/c/15/live')).data).toEqual([]);
+  });
+});
+
+describe('pages that are not what they should be', () => {
+  const maintenance = `<html><body>${'Site under maintenance. '.repeat(400)}</body></html>`;
+
+  it('treats a 200 page that is not a competition page as an outage: stale data, not empty data', async () => {
+    let down = false;
+    const { get, advance } = harness({ fetchPage: async (url) => (down ? maintenance : fixtureFor(url)!) });
+    const first = await get('/api/c/15/standings');
+    down = true;
+    advance(10 * 60_000);
+    const second = await get('/api/c/15/standings');
+    expect(second.stale).toBe(true);
+    expect(second.data.rows).toHaveLength(10);
+    expect(second.fetchedAt).toBe(first.fetchedAt);
+  });
+
+  it('answers 502, not "no such competition", when such a page arrives with nothing cached', async () => {
+    const { raw } = harness({ fetchPage: async () => maintenance });
+    expect((await raw('/api/c/15')).status).toBe(502);
+    expect((await raw('/api/c/15/standings')).status).toBe(502);
+  });
+
+  it('does not replace a filled table or list with an empty one', async () => {
+    let emptied = false;
+    const { get, advance } = harness({
+      fetchPage: async (url) => {
+        const body = fixtureFor(url)!;
+        // a real competition page whose content block is missing
+        return emptied ? body.replace(/id="TeamLogo"/g, 'id="x"').replace(/_MatchRow"/g, '_Row"').replace(/TeamID=/g, 'T=') : body;
+      },
+    });
+    await get('/api/c/15/standings');
+    await get('/api/c/15/matches');
+    await get('/api/c/15');
+    emptied = true;
+    advance(2 * 3600_000);
+    expect((await get('/api/c/15/standings')).data.rows).toHaveLength(10);
+    expect((await get('/api/c/15/matches')).data).toHaveLength(23);
+    const comp = await get('/api/c/15');
+    expect(comp.data.id).toBe(15);
+    expect(comp.stale).toBe(true);
   });
 });
 

@@ -51,7 +51,7 @@ describe('MatchCard', () => {
 
   it('links to the match page', () => {
     renderApp(<MatchCard match={match({ id: 386, status: 'finished' })} />);
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/match/386?cid=22&pid=23');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/match/386?c=15');
   });
 
   it('is not a link when the match has no page yet', () => {

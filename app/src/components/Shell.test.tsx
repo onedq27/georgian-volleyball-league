@@ -2,19 +2,28 @@ import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { competition } from '../lib/fixtures';
 import { renderApp } from '../lib/render';
-import { CompetitionProvider } from '../state/competition';
+import { CompetitionProvider, useCompetition } from '../state/competition';
 import { Shell } from './Shell';
 
 const all = [
+  competition({ id: 16, gender: 'women' }),
   competition({ id: 12, season: '2025/26', status: 'archive', phases: [{ pid: 15, name: 'Phase 1' }, { pid: 19, name: 'Semi Finals' }] }),
 ];
 
-function renderShell(route = '/') {
+function Probe() {
+  const { competition: c } = useCompetition();
+  seen.push(c.id);
+  return <p>screen for {c.id}</p>;
+}
+const seen: number[] = [];
+
+function renderShell(route = '/?c=12') {
+  seen.length = 0;
   return renderApp(
     <CompetitionProvider all={all}>
       <Routes>
         <Route element={<Shell />}>
-          <Route path="*" element={<p>screen</p>} />
+          <Route path="*" element={<Probe />} />
         </Route>
       </Routes>
     </CompetitionProvider>,
@@ -28,7 +37,7 @@ describe('Shell', () => {
     vi.stubGlobal('scrollTo', () => ({ then: () => undefined }));
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { unmount } = renderShell();
-    expect(screen.getByText('screen')).toBeInTheDocument();
+    expect(screen.getByText('screen for 12')).toBeInTheDocument();
     expect(screen.getAllByRole('link').filter((a) => a.classList.contains('nav-item'))).toHaveLength(5);
     expect(screen.getByRole('link', { name: 'მონაცემები: GNVF / Data Project' })).toHaveAttribute(
       'href', 'https://gnvf-web.dataproject.com/CompetitionHome.aspx?ID=12',
@@ -41,12 +50,28 @@ describe('Shell', () => {
 
   it('offers the phases of a multi-phase competition, but not on team and player screens', () => {
     vi.stubGlobal('scrollTo', () => undefined);
-    const a = renderShell('/matches');
+    const a = renderShell('/matches?c=12');
     expect(screen.getAllByRole('tab').map((el) => el.textContent)).toEqual(['Phase 1', 'Semi Finals']);
     expect(screen.getByRole('tab', { name: 'Phase 1' })).toHaveAttribute('aria-selected', 'true');
     a.unmount();
-    renderShell('/team/66');
+    renderShell('/team/66?c=12');
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it('opens a link in the competition it belongs to and never renders the screen for another one', () => {
+    vi.stubGlobal('scrollTo', () => undefined);
+    renderShell('/team/66?c=12'); // the default would be 16
+    expect(screen.getByText('screen for 12')).toBeInTheDocument();
+    expect(seen.every((id) => id === 12)).toBe(true);
+    expect(screen.getByRole('button', { name: /2025\/26/ })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it('ignores a competition id it does not know', () => {
+    vi.stubGlobal('scrollTo', () => undefined);
+    renderShell('/team/66?c=999');
+    expect(screen.getByText('screen for 16')).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 });

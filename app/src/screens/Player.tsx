@@ -5,6 +5,7 @@ import { StatTables } from '../components/StatTables';
 import { TeamLogo } from '../components/TeamLogo';
 import { useResource } from '../hooks/data';
 import { formatDate } from '../lib/matches';
+import { useCompId, withComp } from '../state/competition';
 import { DASH, t } from '../strings';
 
 /** `2003-01-01` → `1 იანვარი 2003`. */
@@ -13,6 +14,7 @@ function longDate(iso: string): string {
 }
 
 export function PlayerView({ player: p }: { player: PlayerDetail }) {
+  const comp = useCompId();
   const facts: [string, string | number][] = [];
   const add = (label: string, value: string | number | null) => {
     if (value !== null && value !== '') facts.push([label, value]);
@@ -32,7 +34,7 @@ export function PlayerView({ player: p }: { player: PlayerDetail }) {
         <TeamLogo team={{ name: p.name, logoUrl: p.photoUrl }} size={88} />
         <div>
           <h1>{p.number !== null && <span className="jersey">{p.number}</span>}{p.name || DASH}</h1>
-          {p.teamName && (p.teamId !== null ? <Link to={`/team/${p.teamId}`} className="muted-link">{p.teamName}</Link> : <span className="muted">{p.teamName}</span>)}
+          {p.teamName && (p.teamId !== null ? <Link to={withComp(`/team/${p.teamId}`, comp)} className="muted-link">{p.teamName}</Link> : <span className="muted">{p.teamName}</span>)}
         </div>
       </header>
       {facts.length > 0 && (

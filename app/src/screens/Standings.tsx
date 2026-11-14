@@ -6,12 +6,13 @@ import { StandingsTable } from '../components/StandingsTable';
 import { TeamLogo } from '../components/TeamLogo';
 import { useMatches, useResource } from '../hooks/data';
 import { buildCross } from '../lib/matches';
-import { useCompetition } from '../state/competition';
+import { useCompId, useCompetition, withComp } from '../state/competition';
 import { t } from '../strings';
 
 /** Home teams in rows, away teams in columns, like the federation's "Results Breakdown". */
 export function CrossTable({ teams, matches }: { teams: TeamRef[]; matches: Match[] }) {
   const cross = buildCross(teams, matches);
+  const comp = useCompId();
   return (
     <div className="card table-card">
       <div className="table-scroll">
@@ -36,7 +37,7 @@ export function CrossTable({ teams, matches }: { teams: TeamRef[]; matches: Matc
                   const cls = `num ${cell.homeSets > cell.awaySets ? 'cross-win' : 'cross-loss'}`;
                   return (
                     <td key={away.id} className={cls}>
-                      {cell.matchId !== null ? <Link to={`/match/${cell.matchId}`}>{text}</Link> : text}
+                      {cell.matchId !== null ? <Link to={withComp(`/match/${cell.matchId}`, comp)}>{text}</Link> : text}
                     </td>
                   );
                 })}

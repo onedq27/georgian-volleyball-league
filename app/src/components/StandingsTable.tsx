@@ -1,6 +1,7 @@
 import type { StandingRow } from '@gnvf/parser';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useCompId, withComp } from '../state/competition';
 import { DASH, t } from '../strings';
 import { TeamLogo } from './TeamLogo';
 
@@ -9,6 +10,7 @@ const or = (n: number | null, digits?: number) => (n === null ? DASH : digits ==
 /** `limit` shows only the top of the table (home screen) without the detail toggle. */
 export function StandingsTable({ rows, limit }: { rows: StandingRow[]; limit?: number }) {
   const [full, setFull] = useState(false);
+  const comp = useCompId();
   const shown = limit ? rows.slice(0, limit) : rows;
   return (
     <div className="card table-card">
@@ -47,7 +49,7 @@ export function StandingsTable({ rows, limit }: { rows: StandingRow[]; limit?: n
                 <td className="num rank">{r.rank}</td>
                 <td className="team-col">
                   {r.team.id !== null ? (
-                    <Link to={`/team/${r.team.id}`} className="team-link">
+                    <Link to={withComp(`/team/${r.team.id}`, comp)} className="team-link">
                       <TeamLogo team={r.team} size={24} />
                       <span>{r.team.name}</span>
                     </Link>

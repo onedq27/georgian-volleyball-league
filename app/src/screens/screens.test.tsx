@@ -1,6 +1,7 @@
 import type { MatchDetail, PlayerDetail, PlayerListItem, Team } from '@gnvf/parser';
 import { fireEvent, screen, within } from '@testing-library/react';
-import { match, team } from '../lib/fixtures';
+import { competition, match, team } from '../lib/fixtures';
+import { CompetitionProvider } from '../state/competition';
 import { renderApp } from '../lib/render';
 import { HomeView } from './Home';
 import { MatchDetailView } from './MatchDetail';
@@ -37,8 +38,8 @@ describe('MatchDetailView', () => {
 
   it('links both teams to their pages', () => {
     renderApp(<MatchDetailView match={detail()} />);
-    expect(screen.getByRole('link', { name: /Thor M/ })).toHaveAttribute('href', '/team/73');
-    expect(screen.getByRole('link', { name: /Telavi M/ })).toHaveAttribute('href', '/team/72');
+    expect(screen.getByRole('link', { name: /Thor M/ })).toHaveAttribute('href', '/team/73?c=15');
+    expect(screen.getByRole('link', { name: /Telavi M/ })).toHaveAttribute('href', '/team/72?c=15');
   });
 
   it('has no statistics section when upstream published none', () => {
@@ -67,6 +68,21 @@ describe('MatchDetailView', () => {
     renderApp(<MatchDetailView match={detail({ status: 'live', homeSets: 1, awaySets: 1, sets: [{ home: 25, away: 16 }, { home: 20, away: 25 }, { home: 7, away: 5 }] })} />);
     expect(screen.getByText('LIVE')).toBeInTheDocument();
     expect(screen.getByLabelText('ანგარიში')).toHaveTextContent('1:1');
+  });
+});
+
+describe('links inside a competition', () => {
+  it('carry the competition so that a shared or reopened link shows the right season', () => {
+    renderApp(
+      <CompetitionProvider all={[competition({ id: 16, gender: 'women' })]}>
+        <TeamView
+          team={{ id: 83, name: 'UG W', logoUrl: null, coaches: [], history: [],
+            roster: [{ id: 5, number: 1, name: 'Player One', position: null, height: null, birthYear: null, spikeReach: null, blockReach: null, photoUrl: null }] }}
+          matches={[]}
+        />
+      </CompetitionProvider>,
+    );
+    expect(screen.getByRole('link', { name: 'Player One' })).toHaveAttribute('href', '/player/83/5?c=16');
   });
 });
 

@@ -42,8 +42,25 @@ export function useCompetition(): CompetitionState {
   return value;
 }
 
+/** Id of the selected competition, or null outside the provider. */
+export function useCompId(): number | null {
+  return useContext(Ctx)?.competition.id ?? null;
+}
+
+/** Adds the competition to an in-app link, so the link opens in that competition wherever it is used. */
+export function withComp(path: string, competitionId: number | null): string {
+  return competitionId === null ? path : `${path}${path.includes('?') ? '&' : '?'}c=${competitionId}`;
+}
+
 export function useCompetitionsQuery() {
-  return useQuery({ queryKey: ['competitions'], queryFn: api.competitions, staleTime: 3_600_000 });
+  // Without a competition in play the Worker's list was probably cut short or unreachable: look again soon.
+  const settled = (list: Competition[] | undefined) => Boolean(list?.some((c) => c.status === 'current'));
+  return useQuery({
+    queryKey: ['competitions'],
+    queryFn: api.competitions,
+    staleTime: (query) => (settled(query.state.data) ? 3_600_000 : 30_000),
+    refetchInterval: (query) => (settled(query.state.data) ? false : 60_000),
+  });
 }
 
 export function CompetitionProvider({ all, children }: { all: Competition[]; children: ReactNode }) {

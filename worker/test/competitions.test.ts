@@ -85,6 +85,13 @@ describe('GET /api/competitions', () => {
     expect((await get('/api/competitions')).data.map((c: any) => c.id)).toEqual([15, 16, 12]);
   });
 
+  it('reads the newest competitions first so they are the ones that make it under tight limits', async () => {
+    const { get, calls } = harness({ config });
+    await get('/api/competitions');
+    const homes = calls.filter((u) => u.includes('CompetitionHome.aspx')).map((u) => Number(/ID=(\d+)/.exec(u)![1]));
+    expect(homes.slice(0, 3)).toEqual([18, 17, 16]);
+  });
+
   it('answers 502 when no competition can be read at all', async () => {
     const { raw, state } = harness({ config });
     state.failing = true;

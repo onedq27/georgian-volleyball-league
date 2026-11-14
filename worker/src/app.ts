@@ -2,9 +2,9 @@ import { Hono, type Context } from 'hono';
 import {
   DISCOVERY, classifyStatus, parseCompetitionHome, parseMatchDetail, parseMatches, parsePlayer, parseStandings,
   parseTeam, parseTeamList, seasonFromMatches, settleStaleLive, sortCompetitions, urls,
-  type ApiEnvelope, type Competition, type DiscoveryConfig, type LiveMatch, type Match, type MatchDetail, type PlayerListItem, type SetScore,
+  type ApiEnvelope, type Competition, type DiscoveryConfig, type LiveMatch, type Match, type MatchDetail, type PlayerListItem, type SetScore, type Standings, type Team, type TeamRef,
 } from '@gnvf/parser';
-import { cached, combine, type Store } from './cache';
+import { cacheCtx, cached, combine, type CachedOptions, type Store } from './cache';
 
 export interface Deps {
   fetchPage(url: string): Promise<string>;
@@ -26,6 +26,13 @@ export const TTL = {
 const DEV_ORIGIN = 'http://localhost:5173';
 const TBILISI_OFFSET_MS = 4 * 3_600_000; // Georgia is UTC+4 all year
 const ID = /^\d{1,6}$/;
+/** Present on every page of the federation site; an error or maintenance page lacks it. */
+const PAGE_MARKER = 'Competition Site by Data Project';
+
+/** A filled list must not be replaced by an empty one: that is a broken page, not news. */
+const emptied = <T,>(size: (d: T) => number): CachedOptions<T> => ({
+  reject: (next, previous) => size(next) === 0 && size(previous) > 0,
+});
 
 class NotFound extends Error {}
 class BadRequest extends Error {}
@@ -33,25 +40,49 @@ class BadRequest extends Error {}
 export type CompetitionCore = Omit<Competition, 'status'>;
 
 export function createApp(deps: Deps) {
-  const ctx = { store: deps.store, now: deps.now };
-  const page = <T>(key: string, ttl: number | ((d: T) => number), url: string, parse: (html: string) => T) =>
-    cached<T>(ctx, key, ttl, async () => parse(await deps.fetchPage(url)));
+  const ctx = cacheCtx(deps.store, deps.now);
+  const page = <T>(
+    key: string,
+    ttl: number | ((d: T) => number),
+    url: string,
+    parse: (html: string) => T,
+    options?: CachedOptions<T>,
+  ) =>
+    cached<T>(
+      ctx,
+      key,
+      ttl,
+      async () => {
+        const html = await deps.fetchPage(url);
+        if (!html.includes(PAGE_MARKER)) throw new Error('not a competition page');
+        return parse(html);
+      },
+      options,
+    );
 
   const localNow = () => new Date(deps.now() + TBILISI_OFFSET_MS).toISOString().slice(0, 16);
 
   // ---- loaders -----------------------------------------------------------------------------
 
   const home = async (id: number): Promise<ApiEnvelope<CompetitionCore>> => {
-    const env = await page<CompetitionCore | null>(`home:${id}`, TTL.home, urls.home(id), (h) =>
-      parseCompetitionHome(h, id),
+    const env = await page<CompetitionCore | null>(
+      `home:${id}`,
+      TTL.home,
+      urls.home(id),
+      (h) => parseCompetitionHome(h, id),
+      { reject: (next, previous) => next === null && previous !== null },
     );
     if (env.data === null) throw new NotFound();
     return env as ApiEnvelope<CompetitionCore>;
   };
 
   const matches = (id: number, pid: number | null, ttl: number = TTL.matches) =>
-    page<Match[]>(`matches:${id}:${pid ?? 0}`, ttl, urls.matches(id, pid), (h) =>
-      settleStaleLive(parseMatches(h, id, pid ?? 0), localNow().slice(0, 10)),
+    page<Match[]>(
+      `matches:${id}:${pid ?? 0}`,
+      ttl,
+      urls.matches(id, pid),
+      (h) => settleStaleLive(parseMatches(h, id, pid ?? 0), localNow().slice(0, 10)),
+      emptied((d) => d.length),
     );
 
   /**
@@ -64,19 +95,24 @@ export function createApp(deps: Deps) {
     const finished = env.data.filter((m) => m.status === 'finished' && m.id !== null).map((m) => m.id!);
     if (!deps.liveScores || finished.length === 0) return env;
     try {
-      const sets = await cached<Record<string, SetScore[]>>(
+      const known = await cached<{ sets: Record<string, SetScore[]>; asked: number[] }>(
         ctx,
         `sets:${id}:${pid ?? 0}`,
-        (known) => (finished.every((mId) => known[mId]) ? 7 * 86_400 : 300),
+        (d) => {
+          if (finished.every((mId) => d.sets[mId])) return 7 * 86_400;
+          // Asked before and the hub had nothing (forfeit, old season): try again a few times a day.
+          return finished.every((mId) => d.asked.includes(mId)) ? 6 * 3_600 : 0;
+        },
         async () => {
           const scores = await deps.liveScores!(finished);
-          return Object.fromEntries(scores.filter((s) => s.sets.length > 0).map((s) => [s.matchId, s.sets]));
+          return {
+            sets: Object.fromEntries(scores.filter((s) => s.sets.length > 0).map((s) => [s.matchId, s.sets])),
+            asked: finished,
+          };
         },
       );
-      return {
-        ...env,
-        data: env.data.map((m) => (m.id !== null && sets.data[m.id] ? { ...m, sets: sets.data[m.id] } : m)),
-      };
+      const sets = known.data.sets;
+      return { ...env, data: env.data.map((m) => (m.id !== null && sets[m.id] ? { ...m, sets: sets[m.id] } : m)) };
     } catch {
       return env;
     }
@@ -101,6 +137,17 @@ export function createApp(deps: Deps) {
   const config = deps.config ?? DISCOVERY;
 
   /** Every competition that has teams: the known ids plus a few above the highest, in case a new one opened. */
+  /** One competition, or null when the id has no teams. Kept a day so a cold list builds up over calls. */
+  const summary = (id: number) =>
+    cached<Competition | null>(ctx, `comp:${id}`, TTL.competitions, async () => {
+      try {
+        return (await competition(id)).data;
+      } catch (err) {
+        if (err instanceof NotFound) return null;
+        throw err;
+      }
+    });
+
   const competitions = async (): Promise<ApiEnvelope<Competition[]>> => {
     const env = await cached<{ list: Competition[]; complete: boolean }>(
       ctx,
@@ -110,30 +157,46 @@ export function createApp(deps: Deps) {
       async () => {
         const top = Math.max(...config.knownIds);
         const probes = Array.from({ length: config.probeAhead }, (_, i) => top + 1 + i);
-        const settled = await Promise.allSettled([...config.knownIds, ...probes].map((id) => competition(id)));
-        const list = settled
-          .filter((r): r is PromiseFulfilledResult<ApiEnvelope<Competition>> => r.status === 'fulfilled')
-          .map((r) => ({ ...r.value.data, ...config.overrides[r.value.data.id] }));
+        // Newest first and one at a time: if the platform's per-request limits cut the work short,
+        // the current seasons are the ones already done, and the next call continues from the cache.
+        const ids = [...config.knownIds, ...probes].sort((a, b) => b - a);
+        const list: Competition[] = [];
+        let complete = true;
+        for (const id of ids) {
+          try {
+            const c = (await summary(id)).data;
+            if (c) list.push({ ...c, ...config.overrides[c.id] });
+          } catch {
+            complete = false;
+          }
+        }
         if (list.length === 0) throw new Error('no competition could be read');
-        // An id without teams is an ordinary "not found"; any other failure means the list has a gap.
-        const complete = settled.every((r) => r.status === 'fulfilled' || r.reason instanceof NotFound);
         return { list: sortCompetitions(list), complete };
       },
     );
     return { ...env, data: env.data.list };
   };
 
-  const defaultPid = async (id: number, given: number | null) =>
-    given ?? (await home(id)).data.phases[0]?.pid ?? null;
+  /** The requested phase if the competition has it, else its first phase (null when it has none). */
+  const resolvePid = async (id: number, given: number | null): Promise<number | null> => {
+    const phases = (await home(id)).data.phases;
+    if (given === null) return phases[0]?.pid ?? null;
+    if (!phases.some((p) => p.pid === given)) throw new NotFound();
+    return given;
+  };
+
+  const requireTeam = async (id: number, teamId: number) => {
+    if (!(await home(id)).data.teamIds.includes(teamId)) throw new NotFound();
+  };
 
   const team = (id: number, teamId: number) =>
-    page(`team:${id}:${teamId}`, TTL.team, urls.team(teamId, id), (h) => parseTeam(h, teamId));
+    page<Team>(`team:${id}:${teamId}`, TTL.team, urls.team(teamId, id), (h) => parseTeam(h, teamId), emptied((d) => d.roster.length));
 
   const teams = async (id: number) => {
     const h = await home(id);
     const first = h.data.teamIds[0];
     // Every team page carries the strip with all teams and their names.
-    const env = await page(`teams:${id}`, TTL.team, urls.team(first, id), parseTeamList);
+    const env = await page<TeamRef[]>(`teams:${id}`, TTL.team, urls.team(first, id), parseTeamList, emptied((d) => d.length));
     return combine([h, env], env.data);
   };
 
@@ -145,14 +208,18 @@ export function createApp(deps: Deps) {
       (h) => parseMatchDetail(h, { matchId: mId, competitionId: id, cid, pid: pid ?? 0 }),
     );
 
-  /** A match is worth polling if it shows a partial score, or its start time is around now. */
+  /**
+   * A match is worth asking the live feed about if it shows a partial score, or its start time is
+   * around now. Finished matches stay in for five hours after their start so that screens opened
+   * during the match receive the final score.
+   */
   const mayBeLive = (m: Match, now: string): boolean => {
     if (m.id === null) return false;
     if (m.status === 'live') return true;
-    if (m.status !== 'scheduled' || m.dateTime === null) return false;
+    if (m.dateTime === null) return false;
     if (m.dateTime.length === 10) return m.dateTime === now.slice(0, 10);
-    const diffMin = (Date.parse(`${now}:00Z`) - Date.parse(`${m.dateTime}:00Z`)) / 60_000;
-    return diffMin >= -10 && diffMin <= 240;
+    const sinceStart = (Date.parse(`${now}:00Z`) - Date.parse(`${m.dateTime}:00Z`)) / 60_000;
+    return sinceStart >= -10 && sinceStart <= (m.status === 'finished' ? 300 : 240);
   };
 
   const live = async (id: number): Promise<ApiEnvelope<LiveMatch[]>> => {
@@ -239,26 +306,37 @@ export function createApp(deps: Deps) {
   route('/api/competitions', 3_600, () => competitions());
   route('/api/c/:id', TTL.matches, (c) => competition(id(c)));
   route('/api/c/:id/matches', TTL.matches, async (c) =>
-    matchesWithSets(id(c), await defaultPid(id(c), optNum(c.req.query('pid')))),
+    matchesWithSets(id(c), await resolvePid(id(c), optNum(c.req.query('pid')))),
   );
   route('/api/c/:id/standings', TTL.standings, async (c) => {
-    const pid = await defaultPid(id(c), optNum(c.req.query('pid')));
-    return page(`standings:${id(c)}:${pid ?? 0}`, TTL.standings, urls.standings(id(c), pid), parseStandings);
+    const pid = await resolvePid(id(c), optNum(c.req.query('pid')));
+    return page<Standings>(`standings:${id(c)}:${pid ?? 0}`, TTL.standings, urls.standings(id(c), pid), parseStandings, emptied((d) => d.rows.length));
   });
   route('/api/c/:id/teams', TTL.team, (c) => teams(id(c)));
-  route('/api/c/:id/team/:teamId', TTL.team, (c) => team(id(c), num(c.req.param('teamId'))));
+  route('/api/c/:id/team/:teamId', TTL.team, async (c) => {
+    const teamId = num(c.req.param('teamId'));
+    await requireTeam(id(c), teamId);
+    return team(id(c), teamId);
+  });
   route('/api/c/:id/players', TTL.team, (c) => players(id(c)));
-  route('/api/c/:id/player/:teamId/:playerId', TTL.player, (c) => {
+  route('/api/c/:id/player/:teamId/:playerId', TTL.player, async (c) => {
     const teamId = num(c.req.param('teamId'));
     const playerId = num(c.req.param('playerId'));
-    return page(`player:${teamId}:${playerId}`, TTL.player, urls.player(teamId, playerId, id(c)), (h) =>
+    await requireTeam(id(c), teamId);
+    return page(`player:${id(c)}:${teamId}:${playerId}`, TTL.player, urls.player(teamId, playerId, id(c)), (h) =>
       parsePlayer(h, playerId),
     );
   });
-  route('/api/c/:id/match/:mId', TTL.match, (c) =>
-    matchDetail(id(c), num(c.req.param('mId')), optNum(c.req.query('cid')), optNum(c.req.query('pid'))),
-  );
-  route('/api/c/:id/live', TTL.live, (c) => live(id(c)));
+  route('/api/c/:id/match/:mId', TTL.match, async (c) => {
+    // Only matches the competition lists; their own cid/pid are used, whatever the caller sent.
+    const mId = num(c.req.param('mId'));
+    const listed = (await allMatches(id(c))).list.find((m) => m.id === mId);
+    if (!listed) throw new NotFound();
+    const env = await matchDetail(id(c), mId, listed.cid, listed.pid || null);
+    return { ...env, data: { ...env.data, round: listed.round } };
+  });
+  // Short browser cache: the app polls this.
+  route('/api/c/:id/live', 5, (c) => live(id(c)));
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));
 

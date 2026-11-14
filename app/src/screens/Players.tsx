@@ -4,9 +4,11 @@ import { Link } from 'react-router-dom';
 import { Page } from '../components/Page';
 import { EmptyState } from '../components/Status';
 import { useResource } from '../hooks/data';
+import { useCompId, withComp } from '../state/competition';
 import { t } from '../strings';
 
 export function PlayersView({ players }: { players: PlayerListItem[] }) {
+  const comp = useCompId();
   const [search, setSearch] = useState('');
   const [position, setPosition] = useState('');
   const [teamId, setTeamId] = useState('');
@@ -46,7 +48,7 @@ export function PlayersView({ players }: { players: PlayerListItem[] }) {
         <ul className="card plain-list player-list">
           {shown.map((p) => (
             <li key={`${p.teamId}-${p.id}`}>
-              <Link to={`/player/${p.teamId}/${p.id}`}>
+              <Link to={withComp(`/player/${p.teamId}/${p.id}`, comp)}>
                 <span className="player-name">{p.name}</span>
                 <span className="muted">{p.teamName}</span>
                 {p.position && <span className="muted">{t.position[p.position] ?? p.position}</span>}
