@@ -2,7 +2,7 @@ import { Hono, type Context } from 'hono';
 import {
   DISCOVERY, classifyStatus, parseCompetitionHome, parseMatchDetail, parseMatches, parsePlayer, parseStandings,
   parseTeam, parseTeamList, seasonFromMatches, sortCompetitions, urls,
-  type ApiEnvelope, type Competition, type DiscoveryConfig, type LiveMatch, type Match, type MatchDetail, type PlayerListItem,
+  type ApiEnvelope, type Competition, type DiscoveryConfig, type LiveMatch, type Match, type MatchDetail, type PlayerListItem, type SetScore,
 } from '@gnvf/parser';
 import { cached, combine, type Store } from './cache';
 
@@ -51,6 +51,34 @@ export function createApp(deps: Deps) {
 
   const matches = (id: number, pid: number | null, ttl: number = TTL.matches) =>
     page<Match[]>(`matches:${id}:${pid ?? 0}`, ttl, urls.matches(id, pid), (h) => parseMatches(h, id, pid ?? 0));
+
+  /**
+   * The matches list only carries set counts. Set scores of finished matches come from the live
+   * hub in one call and are kept for a week; a list that the hub could not fully answer is
+   * retried after five minutes. Without the hub the list is served as it is.
+   */
+  const matchesWithSets = async (id: number, pid: number | null): Promise<ApiEnvelope<Match[]>> => {
+    const env = await matches(id, pid);
+    const finished = env.data.filter((m) => m.status === 'finished' && m.id !== null).map((m) => m.id!);
+    if (!deps.liveScores || finished.length === 0) return env;
+    try {
+      const sets = await cached<Record<string, SetScore[]>>(
+        ctx,
+        `sets:${id}:${pid ?? 0}`,
+        (known) => (finished.every((mId) => known[mId]) ? 7 * 86_400 : 300),
+        async () => {
+          const scores = await deps.liveScores!(finished);
+          return Object.fromEntries(scores.filter((s) => s.sets.length > 0).map((s) => [s.matchId, s.sets]));
+        },
+      );
+      return {
+        ...env,
+        data: env.data.map((m) => (m.id !== null && sets.data[m.id] ? { ...m, sets: sets.data[m.id] } : m)),
+      };
+    } catch {
+      return env;
+    }
+  };
 
   const allMatches = async (id: number, ttl: number = TTL.matches) => {
     const h = await home(id);
@@ -209,7 +237,7 @@ export function createApp(deps: Deps) {
   route('/api/competitions', 3_600, () => competitions());
   route('/api/c/:id', TTL.matches, (c) => competition(id(c)));
   route('/api/c/:id/matches', TTL.matches, async (c) =>
-    matches(id(c), await defaultPid(id(c), optNum(c.req.query('pid')))),
+    matchesWithSets(id(c), await defaultPid(id(c), optNum(c.req.query('pid')))),
   );
   route('/api/c/:id/standings', TTL.standings, async (c) => {
     const pid = await defaultPid(id(c), optNum(c.req.query('pid')));

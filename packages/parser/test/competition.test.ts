@@ -33,6 +33,19 @@ describe('parseCompetitionHome', () => {
     ]);
   });
 
+  it('takes the gender from the phase names when the title does not say it', () => {
+    const c = parseCompetitionHome(fx('home-5.html'), 5)!;
+    expect(c.name).toBe('High League');
+    expect(c.gender).toBe('men');
+  });
+
+  it('leaves the gender unknown for a competition that mixes men and women', () => {
+    const c = parseCompetitionHome(fx('home-6.html'), 6)!;
+    expect(c.name).toBe('High League _Men & Women');
+    expect(c.gender).toBe('unknown');
+    expect(c.phases).toHaveLength(4);
+  });
+
   it('gives a single unnamed phase a null name', () => {
     expect(parseCompetitionHome(fx('home-15.html'), 15)!.phases).toEqual([{ pid: 23, name: null }]);
   });

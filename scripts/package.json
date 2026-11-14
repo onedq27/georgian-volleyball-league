@@ -1,0 +1,11 @@
+{
+  "name": "gnvf-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "archive": "tsx archive.ts",
+    "test": "vitest run"
+  },
+  "dependencies": { "@gnvf/parser": "*", "hono": "^4.6.0" },
+  "devDependencies": { "tsx": "^4.19.0", "typescript": "^5.6.0", "vitest": "^2.1.0", "@types/node": "^22.0.0" }
+}

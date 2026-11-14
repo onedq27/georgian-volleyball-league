@@ -123,6 +123,65 @@ describe('data routes', () => {
   });
 });
 
+describe('set scores in match lists', () => {
+  const hub = (log: number[][]) => async (ids: number[]) => {
+    log.push(ids);
+    return ids.map((matchId) => ({
+      matchId, status: 'finished' as const, homeSets: 3, awaySets: 0, currentSet: null,
+      sets: [{ home: 25, away: 20 }, { home: 25, away: 21 }, { home: 25, away: 22 }],
+    }));
+  };
+
+  it('adds the set scores of finished matches from the hub, in one call', async () => {
+    const log: number[][] = [];
+    const { get } = harness({ liveScores: hub(log) });
+    const list = (await get('/api/c/15/matches')).data;
+    expect(list.find((m: any) => m.id === 386).sets).toHaveLength(3);
+    expect(list.filter((m: any) => m.sets.length > 0)).toHaveLength(8);
+    expect(list.find((m: any) => m.id === 408).sets).toEqual([]);
+    expect(log).toHaveLength(1);
+    expect(log[0]).toHaveLength(8);
+  });
+
+  it('remembers finished set scores instead of asking the hub on every refresh', async () => {
+    const log: number[][] = [];
+    const { get, advance } = harness({ liveScores: hub(log) });
+    await get('/api/c/15/matches');
+    advance(3600_000);
+    const list = (await get('/api/c/15/matches')).data;
+    expect(list.find((m: any) => m.id === 386).sets).toHaveLength(3);
+    expect(log).toHaveLength(1);
+  });
+
+  it('still serves the list, without set scores, when the hub is down', async () => {
+    const { get } = harness({
+      liveScores: async () => {
+        throw new Error('hub down');
+      },
+    });
+    const res = await get('/api/c/15/matches');
+    expect(res.data).toHaveLength(23);
+    expect(res.data.find((m: any) => m.id === 386)).toMatchObject({ homeSets: 3, awaySets: 1, sets: [] });
+  });
+
+  it('asks again after five minutes for matches the hub did not know', async () => {
+    const log: number[][] = [];
+    const { get, advance } = harness({
+      liveScores: async (ids) => {
+        log.push(ids);
+        return [];
+      },
+    });
+    await get('/api/c/15/matches');
+    advance(60_000);
+    await get('/api/c/15/matches');
+    expect(log).toHaveLength(1);
+    advance(5 * 60_000);
+    await get('/api/c/15/matches');
+    expect(log).toHaveLength(2);
+  });
+});
+
 describe('failure handling', () => {
   it('serves the last good data marked stale when upstream goes down', async () => {
     const { get, state, advance } = harness();

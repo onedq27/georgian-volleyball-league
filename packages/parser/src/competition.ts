@@ -1,10 +1,16 @@
 import { clean, stripTags } from './html';
 import type { Competition, Gender, Phase } from './types';
 
+// Titles use underscores as separators ("_Men"), so \b is not enough: `_` counts as a word character.
+const WOMEN = /(?<![a-z])(wom(en)?|female|girls?)(?![a-z])/i;
+const MEN = /(?<![a-z])(men|male|boys?)(?![a-z])/i;
+
+/** `unknown` both when nothing says the gender and when the text names men and women together. */
 export function detectGender(name: string): Gender {
-  if (/\bwom(en)?\b|\bfemale\b|\bgirls?\b|\bW\b/i.test(name)) return 'women';
-  if (/\bmen\b|\bmale\b|\bboys?\b|\bM\b/i.test(name)) return 'men';
-  return 'unknown';
+  const women = WOMEN.test(name);
+  const men = MEN.test(name);
+  if (women === men) return 'unknown';
+  return women ? 'women' : 'men';
 }
 
 /** `2026/27` and `2026/2027` both become `2026/27`. */
@@ -33,5 +39,9 @@ export function parseCompetitionHome(html: string, id: number): Omit<Competition
     phases.push({ pid, name: label && !/^(matches|standings?)$/i.test(label) ? label : null });
   }
 
-  return { id, name, season: detectSeason(name), gender: detectGender(name), phases, teamIds };
+  // Some titles ("High League") only say the gender in their phase names.
+  const titled = WOMEN.test(name) || MEN.test(name);
+  const gender = titled ? detectGender(name) : detectGender(phases.map((p) => p.name ?? '').join(' '));
+
+  return { id, name, season: detectSeason(name), gender, phases, teamIds };
 }

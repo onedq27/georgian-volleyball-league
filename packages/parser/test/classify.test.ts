@@ -20,6 +20,10 @@ describe('classifyStatus', () => {
     expect(classifyStatus([match('2026-10-15T18:00', 'finished')], today)).toBe('current');
     expect(classifyStatus([match('2026-10-14T18:00', 'finished')], today)).toBe('archive');
   });
+  it('does not let undated leftovers keep an old competition current', () => {
+    expect(classifyStatus([match(null, 'scheduled'), match('2024-05-13T17:00', 'finished')], today)).toBe('archive');
+    expect(classifyStatus([match(null, 'scheduled'), match('2026-11-08T17:00', 'finished')], today)).toBe('current');
+  });
   it('is archive without matches', () => {
     expect(classifyStatus([], today)).toBe('archive');
   });

@@ -10,7 +10,8 @@ export interface DiscoveryConfig {
 }
 
 export const DISCOVERY: DiscoveryConfig = {
-  knownIds: [15, 16, 13, 12, 11, 9, 6, 5, 1],
+  // Id 1 is the federation's "TEST Competition" and is left out on purpose.
+  knownIds: [15, 16, 13, 12, 11, 9, 6, 5],
   probeAhead: 4,
   overrides: {},
 };

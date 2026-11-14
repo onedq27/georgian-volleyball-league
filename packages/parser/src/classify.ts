@@ -5,19 +5,25 @@ const day = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
 
 /**
  * A competition is current while it still has fixtures to play, and for 30 days after its
- * last dated match. Fixtures still unplayed two weeks after their date are treated as abandoned.
+ * last dated match. Fixtures still unplayed two weeks after their date are treated as abandoned,
+ * and so are undated fixtures of a competition whose dated matches are all old.
  */
 export function classifyStatus(matches: Match[], today: string): 'current' | 'archive' {
   const now = day(today);
+  let undatedFixture = false;
+  let dated = false;
   for (const m of matches) {
     if (m.status === 'live') return 'current';
-    if (m.status === 'scheduled') {
-      if (m.dateTime === null || now - day(m.dateTime) <= 14 * DAY) return 'current';
+    if (m.dateTime === null) {
+      if (m.status === 'scheduled') undatedFixture = true;
       continue;
     }
-    if (m.dateTime !== null && now - day(m.dateTime) <= 30 * DAY) return 'current';
+    dated = true;
+    const age = now - day(m.dateTime);
+    if (m.status === 'scheduled' ? age <= 14 * DAY : age <= 30 * DAY) return 'current';
   }
-  return 'archive';
+  // Fixtures without a date only count for a competition that has not started yet.
+  return undatedFixture && !dated ? 'current' : 'archive';
 }
 
 /** Season label from the earliest dated match: August onwards starts a new season. */
