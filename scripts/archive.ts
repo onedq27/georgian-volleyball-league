@@ -8,14 +8,17 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { Competition, DiscoveryConfig, LiveMatch } from '@gnvf/parser';
+import type { Competition, DiscoveryConfig, LiveMatch, TeamRef } from '@gnvf/parser';
 import { createApp } from '../worker/src/app';
 import { memoryStore } from '../worker/src/cache';
+import { buildClubImages, type SeasonTeams } from './club-images';
 
 export interface ArchiveOptions {
   outDir: string;
   fetchPage(url: string): Promise<string>;
   liveScores?(ids: number[]): Promise<LiveMatch[]>;
+  /** Whether an image URL serves an image. When given, the club image map is written too. */
+  imageExists?(url: string): Promise<boolean>;
   sleep(ms: number): Promise<void>;
   now(): number;
   config?: DiscoveryConfig;
@@ -88,6 +91,18 @@ export async function buildArchive(opts: ArchiveOptions): Promise<{ competitions
   }
 
   write('index.json', archived);
+
+  // Logos and team photos from every season, so a club keeps its picture when a new season
+  // starts before the federation uploads images for it. `all` is ordered newest first.
+  if (opts.imageExists) {
+    const seasons: SeasonTeams[] = [];
+    for (const c of all) {
+      const res = await app.request(`/api/c/${c.id}/teams`);
+      if (res.status !== 200) continue;
+      seasons.push({ season: c.season, gender: c.gender, teams: ((await res.json()) as { data: TeamRef[] }).data });
+    }
+    write('club-images.json', await buildClubImages(seasons, opts.imageExists));
+  }
   return { competitions: archived.map((c) => c.id), written };
 }
 
@@ -102,6 +117,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     outDir,
     fetchPage,
     liveScores: (ids) => hubScores(ids),
+    imageExists: async (url) => {
+      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(15_000) });
+      return res.ok && (res.headers.get('content-type') ?? '').startsWith('image/');
+    },
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now: () => Date.now(),
     log: (line) => console.log(line),

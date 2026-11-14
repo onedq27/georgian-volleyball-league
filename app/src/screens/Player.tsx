@@ -31,7 +31,7 @@ export function PlayerView({ player: p }: { player: PlayerDetail }) {
   return (
     <>
       <header className="entity-head">
-        <TeamLogo team={{ name: p.name, logoUrl: p.photoUrl }} size={88} />
+        <TeamLogo team={{ name: p.name, logoUrl: p.photoUrl }} size={88} club={false} />
         <div>
           <h1>{p.number !== null && <span className="jersey">{p.number}</span>}{p.name || DASH}</h1>
           {p.teamName && (p.teamId !== null ? <Link to={withComp(`/team/${p.teamId}`, comp)} className="muted-link">{p.teamName}</Link> : <span className="muted">{p.teamName}</span>)}

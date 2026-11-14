@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/icon.svg', 'icons/icon-192.png'],
+      includeAssets: ['icons/icon-192.png', 'icons/logo-96.png', 'club-images.json'],
       manifest: {
         name: 'ფრენბურთის ლიგა',
         short_name: 'ფრენბურთი',
@@ -32,7 +32,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'club-images.json'],
         // Archived seasons are fetched on demand, not downloaded up front.
         globIgnores: ['archive/**'],
         navigateFallback: 'index.html',

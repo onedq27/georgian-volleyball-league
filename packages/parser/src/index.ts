@@ -9,3 +9,4 @@ export { parseMatchDetail, parseSetScores } from './match';
 export { parseHubScores } from './live';
 export { classifyStatus, seasonFromMatches, settleStaleLive } from './classify';
 export { DISCOVERY, sortCompetitions, type DiscoveryConfig } from './config';
+export { clubKey, findClub, teamGender, type ClubImages } from './club';

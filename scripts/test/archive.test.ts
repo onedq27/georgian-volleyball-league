@@ -17,6 +17,7 @@ async function run(overrides: { failOnce?: string } = {}) {
     config: { knownIds: [15, 12], probeAhead: 0, overrides: {} },
     sleep: async (ms) => void sleeps.push(ms),
     log: (line) => void logs.push(line),
+    imageExists: async (url) => url.includes('TeamLogo_66.'),
     fetchPage: async (url) => {
       requests.push(url);
       if (overrides.failOnce && url.includes(overrides.failOnce) && !failed) {
@@ -76,5 +77,13 @@ describe('buildArchive', () => {
     const { requests, sleeps } = await run();
     expect(sleeps.every((ms) => ms === 300)).toBe(true);
     expect(sleeps).toHaveLength(requests.length - 1);
+  });
+
+  it('writes the club image map gathered from every competition, current ones included', async () => {
+    const { read } = await run();
+    const images = read('club-images.json');
+    expect(images.logos.batumi).toContain('TeamLogo_66.jpg');
+    expect(Object.keys(images.logos)).toEqual(['batumi']);
+    expect(images.photos).toEqual({});
   });
 });

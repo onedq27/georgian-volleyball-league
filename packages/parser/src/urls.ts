@@ -18,4 +18,5 @@ export const urls = {
     `${UPSTREAM}/MatchStatistics.aspx?${q({ mID: mId, ID: id, CID: cid, PID: pid, type: 'LegList' })}`,
   live: (id: number) => `${UPSTREAM}/LiveScore.aspx?${q({ ID: id })}`,
   teamLogo: (teamId: number) => `${IMAGES}/TeamLogo/200/200/TeamLogo_${teamId}.jpg`,
+  teamPhoto: (teamId: number) => `${IMAGES}/TeamPhoto/500/450/TeamPhoto_${teamId}.jpg`,
 };

@@ -56,6 +56,7 @@ export function Shell() {
     <div className="app">
       <header className="topbar">
         <div className="topbar-row">
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}icons/logo-96.png`} alt="" width="34" height="34" />
           <span className="brand">{t.appName}</span>
           <OfflineBadge />
           <CompetitionSwitcher all={all} current={competition} onSelect={onSelect} />

@@ -62,10 +62,11 @@ describe('MatchCard', () => {
 
 describe('TeamLogo', () => {
   it('falls back to initials when the image fails or is missing', () => {
-    const { rerender } = renderApp(<TeamLogo team={team(70, 'Kutaisi "Aieti" M')} />);
+    const first = renderApp(<TeamLogo team={team(70, 'Kutaisi "Aieti" M')} />);
     fireEvent.error(screen.getByRole('img'));
     expect(screen.getByText('KA')).toBeInTheDocument();
-    rerender(<TeamLogo team={{ name: 'Gori M', logoUrl: null }} />);
+    first.unmount();
+    renderApp(<TeamLogo team={{ name: 'Gori M', logoUrl: null }} />);
     expect(screen.getByText('GM')).toBeInTheDocument();
   });
 });

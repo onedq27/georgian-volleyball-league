@@ -41,6 +41,7 @@ export const t = {
   finished: 'დასრულდა',
   timeUnknown: 'დრო უცნობია',
   source: 'მონაცემები: GNVF / Data Project',
+  photoFrom: (season: string) => `ფოტო: ${season} სეზონი`,
   col: {
     team: 'გუნდი', played: 'თ', wonLost: 'მ–წ', sets: 'სეტები', points: 'ქ', balls: 'ბურთები',
     setRatio: 'სეტ. კოეფ.', pointRatio: 'ბურთ. კოეფ.', penalty: 'ჯარიმა',
