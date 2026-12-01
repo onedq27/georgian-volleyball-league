@@ -139,7 +139,7 @@ a.match-card:active { border-color: var(--accent); }
 .badge-offline { flex: none; font-size: 11px; font-weight: 600; color: var(--bg); background: var(--muted); border-radius: 999px; padding: 3px 9px; }
 
 /* ---- logos ---- */
-.logo { flex: none; border-radius: 50%; object-fit: contain; background: #fff; border: 1px solid var(--line); }
+.logo { display: inline-block; flex: none; border-radius: 50%; object-fit: contain; background: #fff; border: 1px solid var(--line); }
 .logo-fallback { display: inline-grid; place-items: center; background: var(--surface-2); color: var(--muted); font-weight: 700; }
 
 /* ---- tables ---- */

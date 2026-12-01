@@ -27,7 +27,7 @@ export function TeamLogo({ team, size = 36, club = true }: Props) {
   if (!src) {
     return <span className="logo logo-fallback" style={style} aria-hidden="true">{initials(team.name)}</span>;
   }
-  return (
-    <img className="logo" style={style} src={src} alt="" role="img" loading="lazy" onError={() => setFailed((f) => [...f, src])} />
-  );
+  // A new element per address, loaded at once: on the iPhone a broken lazy image that was given the
+  // earlier logo's address stayed an empty dot in the table header.
+  return <img key={src} className="logo" style={style} src={src} alt="" role="img" onError={() => setFailed((f) => [...f, src])} />;
 }

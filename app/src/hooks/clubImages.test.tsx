@@ -27,6 +27,17 @@ describe('TeamLogo with images from earlier seasons', () => {
     await waitFor(() => expect(screen.getByRole('img')).toHaveAttribute('src', 'https://img.test/old-batumi.jpg'));
   });
 
+  it('shows the earlier logo in a new image that loads at once, not in the broken one with a new address', async () => {
+    serve({ 'archive/club-images.json': images });
+    renderApp(<TeamLogo team={team(66, 'Batumi M')} />);
+    const broken = screen.getByRole('img');
+    expect(broken).not.toHaveAttribute('loading');
+    fireEvent.error(broken);
+    await waitFor(() => expect(screen.getByRole('img')).toHaveAttribute('src', 'https://img.test/old-batumi.jpg'));
+    expect(screen.getByRole('img')).not.toBe(broken);
+    expect(screen.getByRole('img')).not.toHaveAttribute('loading');
+  });
+
   it('uses it directly for a team without any logo address, and matches a slightly different spelling', async () => {
     serve({ 'archive/club-images.json': images });
     renderApp(<TeamLogo team={{ name: 'Dedoflitskaro M', logoUrl: null }} />);
