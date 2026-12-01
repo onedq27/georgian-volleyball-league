@@ -19,7 +19,7 @@ export function CrossTable({ teams, matches }: { teams: TeamRef[]; matches: Matc
         <table className="cross">
           <thead>
             <tr>
-              <th />
+              <th className="cross-corner" />
               {teams.map((tm) => (
                 <th key={tm.id} className="num" title={tm.name}><TeamLogo team={tm} size={22} /></th>
               ))}
@@ -28,7 +28,9 @@ export function CrossTable({ teams, matches }: { teams: TeamRef[]; matches: Matc
           <tbody>
             {teams.map((home) => (
               <tr key={home.id}>
-                <th scope="row" className="cross-team"><TeamLogo team={home} size={22} /><span>{home.name}</span></th>
+                <th scope="row" className="cross-team">
+                  <span className="cross-team-in"><TeamLogo team={home} size={22} /><span>{home.name}</span></span>
+                </th>
                 {teams.map((away) => {
                   if (home.id === away.id) return <td key={away.id} className="cross-self" />;
                   const cell = cross.cell(home.id!, away.id!);

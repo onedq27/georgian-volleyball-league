@@ -166,8 +166,10 @@ th:last-child, td:last-child { padding-right: 14px; }
 .sets td.win { color: var(--win); font-weight: 700; }
 .sets td.set-current { color: var(--accent); font-weight: 700; }
 .cross th, .cross td { padding: 8px 6px; font-size: 13px; }
-.cross-team { position: sticky; left: 0; background: var(--surface); display: flex; align-items: center; gap: 8px; max-width: 42vw; }
-.cross-team span { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+/* The sticky cell must stay a table cell: as a flex box it does not stick in Safari. */
+.cross-team, .cross-corner { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.cross-team-in { display: flex; align-items: center; gap: 8px; max-width: 42vw; }
+.cross-team-in span { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .cross-self { background: var(--surface-2); }
 .cross-win { color: var(--good); font-weight: 600; }
 .cross-loss { color: var(--bad); font-weight: 600; }
