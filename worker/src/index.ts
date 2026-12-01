@@ -12,6 +12,7 @@ export default {
       fetchPage,
       store: cacheApiStore((caches as unknown as { default: Cache }).default),
       now: () => Date.now(),
+      defer: (work) => ctx.waitUntil(work),
       appOrigin: env.APP_ORIGIN,
       liveScores: (ids) => hubScores(ids),
       rateLimit: async (key) => (env.RATE_LIMITER ? (await env.RATE_LIMITER.limit({ key })).success : true),

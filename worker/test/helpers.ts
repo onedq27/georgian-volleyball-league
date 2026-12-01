@@ -34,6 +34,7 @@ export function harness(overrides: Partial<Deps> & { start?: string } = {}) {
   const calls: string[] = [];
   let clock = Date.parse(overrides.start ?? '2026-11-14T12:00:00Z');
   const state = { failing: false };
+  const deferred: Promise<unknown>[] = [];
   const deps: Deps = {
     fetchPage: async (url) => {
       calls.push(url);
@@ -47,6 +48,7 @@ export function harness(overrides: Partial<Deps> & { start?: string } = {}) {
     now: () => clock,
     appOrigin: APP_ORIGIN,
     rateLimit: async () => true,
+    defer: (work) => void deferred.push(work),
     ...overrides,
   };
   const app = createApp(deps);
@@ -56,5 +58,9 @@ export function harness(overrides: Partial<Deps> & { start?: string } = {}) {
     const res = await raw(path);
     return (await res.json()) as any;
   };
-  return { app, raw, get, calls, state, advance: (ms: number) => (clock += ms) };
+  /** Lets the reloads that were left running after an answer finish. */
+  const settle = async () => {
+    while (deferred.length > 0) await Promise.all(deferred.splice(0));
+  };
+  return { app, raw, get, calls, state, settle, advance: (ms: number) => (clock += ms) };
 }

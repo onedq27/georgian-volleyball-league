@@ -16,12 +16,20 @@ export interface Deps {
   config?: DiscoveryConfig;
   /** Scores straight from the upstream live hub; when absent or failing, match pages are read instead. */
   liveScores?(matchIds: number[]): Promise<LiveMatch[]>;
+  /** Keeps work running after the answer has been sent (`waitUntil`). Without it nothing is reloaded late. */
+  defer?(work: Promise<unknown>): void;
 }
 
 /** Seconds each kind of upstream page may be served from cache. */
 export const TTL = {
   live: 20, matches: 30, competitions: 86_400, standings: 60, match: 30, matchFinished: 86_400, team: 3_600, player: 3_600, home: 3_600,
 } as const;
+
+/**
+ * Seconds past their ttl during which pages that rarely change are still served at once and
+ * re-read after the answer. Matches, standings and live scores are never served this way.
+ */
+const STALE_FOR = { competitions: 86_400, home: 3 * 3_600, team: 23 * 3_600, player: 23 * 3_600 } as const;
 
 const DEV_ORIGIN = 'http://localhost:5173';
 const TBILISI_OFFSET_MS = 4 * 3_600_000; // Georgia is UTC+4 all year
@@ -40,7 +48,7 @@ class BadRequest extends Error {}
 export type CompetitionCore = Omit<Competition, 'status'>;
 
 export function createApp(deps: Deps) {
-  const ctx = cacheCtx(deps.store, deps.now);
+  const ctx = cacheCtx(deps.store, deps.now, deps.defer);
   const page = <T>(
     key: string,
     ttl: number | ((d: T) => number),
@@ -70,7 +78,7 @@ export function createApp(deps: Deps) {
       TTL.home,
       urls.home(id),
       (h) => parseCompetitionHome(h, id),
-      { reject: (next, previous) => next === null && previous !== null },
+      { reject: (next, previous) => next === null && previous !== null, staleFor: STALE_FOR.home },
     );
     if (env.data === null) throw new NotFound();
     return env as ApiEnvelope<CompetitionCore>;
@@ -173,6 +181,8 @@ export function createApp(deps: Deps) {
         if (list.length === 0) throw new Error('no competition could be read');
         return { list: sortCompetitions(list), complete };
       },
+      // Only a complete list: an incomplete one is hiding a competition and must be rebuilt before answering.
+      { staleFor: (d) => (d.complete ? STALE_FOR.competitions : 0) },
     );
     return { ...env, data: env.data.list };
   };
@@ -190,13 +200,19 @@ export function createApp(deps: Deps) {
   };
 
   const team = (id: number, teamId: number) =>
-    page<Team>(`team:${id}:${teamId}`, TTL.team, urls.team(teamId, id), (h) => parseTeam(h, teamId), emptied((d) => d.roster.length));
+    page<Team>(`team:${id}:${teamId}`, TTL.team, urls.team(teamId, id), (h) => parseTeam(h, teamId), {
+      ...emptied((d) => d.roster.length),
+      staleFor: STALE_FOR.team,
+    });
 
   const teams = async (id: number) => {
     const h = await home(id);
     const first = h.data.teamIds[0];
     // Every team page carries the strip with all teams and their names.
-    const env = await page<TeamRef[]>(`teams:${id}`, TTL.team, urls.team(first, id), parseTeamList, emptied((d) => d.length));
+    const env = await page<TeamRef[]>(`teams:${id}`, TTL.team, urls.team(first, id), parseTeamList, {
+      ...emptied((d) => d.length),
+      staleFor: STALE_FOR.team,
+    });
     return combine([h, env], env.data);
   };
 
@@ -325,6 +341,7 @@ export function createApp(deps: Deps) {
     await requireTeam(id(c), teamId);
     return page(`player:${id(c)}:${teamId}:${playerId}`, TTL.player, urls.player(teamId, playerId, id(c)), (h) =>
       parsePlayer(h, playerId),
+      { staleFor: STALE_FOR.player },
     );
   });
   route('/api/c/:id/match/:mId', TTL.match, async (c) => {

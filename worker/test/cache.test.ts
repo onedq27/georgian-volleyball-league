@@ -7,8 +7,12 @@ function setup(opts: { store?: Store } = {}) {
   let fail = false;
   let value = 'a';
   const store: Store = opts.store ?? memoryStore();
-  const ctx = cacheCtx(store, () => clock);
-  const run = (ttl: number | ((d: string) => number) = 30, options?: { reject?: (next: string, prev: string) => boolean }) =>
+  const deferred: Promise<unknown>[] = [];
+  const ctx = cacheCtx(store, () => clock, (work) => void deferred.push(work));
+  const run = (
+    ttl: number | ((d: string) => number) = 30,
+    options?: { reject?: (next: string, prev: string) => boolean; staleFor?: number },
+  ) =>
     cached<string>(ctx, 'k', ttl, async () => {
       loads++;
       if (fail) throw new Error('down');
@@ -16,6 +20,9 @@ function setup(opts: { store?: Store } = {}) {
     }, options);
   return {
     run,
+    /** Lets the reloads that were left running after the answer finish. */
+    settle: async () => { await Promise.all(deferred.splice(0)); },
+    deferredCount: () => deferred.length,
     store,
     now: () => clock,
     loads: () => loads,
@@ -127,5 +134,72 @@ describe('cached', () => {
       cached(cacheCtx(store, () => 1), 'k', 30, load),
     ]);
     expect(loads).toBe(2);
+  });
+});
+
+describe('cached with staleFor (answer at once, reload afterwards)', () => {
+  it('answers with the expired copy at once and reloads it after the answer', async () => {
+    const t = setup();
+    const first = await t.run(30, { staleFor: 600 });
+    t.advance(31);
+    t.setValue('b');
+    const second = await t.run(30, { staleFor: 600 });
+    expect(second).toEqual({ data: 'a', fetchedAt: first.fetchedAt, stale: false });
+    expect(t.deferredCount()).toBe(1);
+    await t.settle();
+    expect(t.loads()).toBe(2);
+    const third = await t.run(30, { staleFor: 600 });
+    expect(third.data).toBe('b');
+    expect(t.loads()).toBe(2);
+  });
+
+  it('starts one reload however often the expired copy is asked for in one request', async () => {
+    const t = setup();
+    await t.run(30, { staleFor: 600 });
+    t.advance(31);
+    await t.run(30, { staleFor: 600 });
+    await t.run(30, { staleFor: 600 });
+    await t.settle();
+    expect(t.loads()).toBe(2);
+  });
+
+  it('waits for the reload when the copy is older than the allowance', async () => {
+    const t = setup();
+    await t.run(30, { staleFor: 600 });
+    t.advance(631);
+    t.setValue('b');
+    const second = await t.run(30, { staleFor: 600 });
+    expect(second.data).toBe('b');
+    expect(t.deferredCount()).toBe(0);
+  });
+
+  it('waits for the first load when nothing is cached', async () => {
+    const t = setup();
+    expect((await t.run(30, { staleFor: 600 })).data).toBe('a');
+    expect(t.deferredCount()).toBe(0);
+  });
+
+  it('keeps the copy when the later reload fails, and leaves upstream alone for a minute', async () => {
+    const t = setup();
+    await t.run(30, { staleFor: 600 });
+    t.advance(31);
+    t.setFail(true);
+    expect((await t.run(30, { staleFor: 600 })).stale).toBe(false);
+    await t.settle();
+    expect(t.loads()).toBe(2);
+    t.advance(10);
+    const after = await t.run(30, { staleFor: 600 });
+    expect(after).toMatchObject({ data: 'a', stale: true });
+    expect(t.loads()).toBe(2);
+    expect(t.deferredCount()).toBe(0);
+  });
+
+  it('without staleFor still waits for the reload', async () => {
+    const t = setup();
+    await t.run();
+    t.advance(31);
+    t.setValue('b');
+    expect((await t.run()).data).toBe('b');
+    expect(t.deferredCount()).toBe(0);
   });
 });

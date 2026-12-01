@@ -97,4 +97,40 @@ describe('GET /api/competitions', () => {
     state.failing = true;
     expect((await raw('/api/competitions')).status).toBe(502);
   });
+
+  it('answers with yesterday\'s list at once and re-reads the competitions after the answer', async () => {
+    const gate = { hold: false, release: () => {} };
+    const opened = new Promise<void>((r) => (gate.release = r));
+    const calls: string[] = [];
+    const { get, advance, settle } = harness({
+      config,
+      fetchPage: async (url) => {
+        calls.push(url);
+        if (gate.hold) await opened;
+        return fixtureFor(url)!;
+      },
+    });
+    const first = await get('/api/competitions');
+    const before = calls.length;
+    advance(25 * 3600_000);
+    gate.hold = true; // upstream stops answering: the list must not wait for it
+    const second = await get('/api/competitions');
+    expect(second).toMatchObject({ fetchedAt: first.fetchedAt, stale: false });
+    gate.release();
+    await settle();
+    expect(calls.length).toBeGreaterThan(before);
+    const third = await get('/api/competitions');
+    expect(third.fetchedAt).not.toBe(first.fetchedAt);
+    expect(third.data.map((c: any) => c.id)).toEqual([15, 16, 12]);
+  });
+
+  it('waits for a fresh list when the saved one is older than two days', async () => {
+    const { get, calls, advance } = harness({ config });
+    const first = await get('/api/competitions');
+    const before = calls.length;
+    advance(49 * 3600_000);
+    const second = await get('/api/competitions');
+    expect(calls.length).toBeGreaterThan(before);
+    expect(second.fetchedAt).not.toBe(first.fetchedAt);
+  });
 });

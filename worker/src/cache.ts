@@ -19,9 +19,17 @@ export interface CacheCtx {
   now(): number;
   /** Loads in progress. Per context: in a Worker a request must not await another request's I/O. */
   inflight: Map<string, Promise<ApiEnvelope<unknown>>>;
+  /** Keeps work running after the answer has been sent (`waitUntil` in a Worker). */
+  defer(work: Promise<unknown>): void;
+  /** Keys whose reload was already left running by this context. */
+  reloading: Set<string>;
 }
 
-export const cacheCtx = (store: Store, now: () => number): CacheCtx => ({ store, now, inflight: new Map() });
+export const cacheCtx = (
+  store: Store,
+  now: () => number,
+  defer: (work: Promise<unknown>) => void = () => undefined,
+): CacheCtx => ({ store, now, inflight: new Map(), defer, reloading: new Set() });
 
 export function memoryStore(): Store {
   const map = new Map<string, Entry>();
@@ -57,6 +65,12 @@ const RETRY_WITHOUT_COPY = 30;
 export interface CachedOptions<T> {
   /** Return true when a reloaded value must not replace the cached one (e.g. a filled list turning empty). */
   reject?(next: T, previous: T): boolean;
+  /**
+   * Seconds past its ttl during which the cached value is still the answer: it is returned at
+   * once and reloaded after the answer, so nobody waits for a slow page that rarely changes.
+   * Not for scores.
+   */
+  staleFor?: number | ((data: T) => number);
 }
 
 /**
@@ -64,6 +78,7 @@ export interface CachedOptions<T> {
  * If reloading fails, the last good value is returned with `stale: true` and upstream is left
  * alone for a minute. A failure with nothing cached is remembered for 30 seconds.
  * Callers within one context share a load in progress.
+ * With `staleFor`, a value that expired recently is returned as it is and reloaded afterwards.
  */
 export function cached<T>(
   ctx: CacheCtx,
@@ -84,26 +99,35 @@ export function cached<T>(
       fetchedAt: new Date(copy!.fetchedAt).toISOString(),
       stale,
     });
-    if (copy) {
-      const seconds = typeof ttl === 'function' ? ttl(copy.data as T) : ttl;
-      if (now - copy.fetchedAt < seconds * 1000) return envelope(false);
-    }
+    const seconds = copy ? (typeof ttl === 'function' ? ttl(copy.data as T) : ttl) : 0;
+    if (copy && now - copy.fetchedAt < seconds * 1000) return envelope(false);
     if (hit?.failedAt !== undefined && now - hit.failedAt < (copy ? RETRY_WITH_COPY : RETRY_WITHOUT_COPY) * 1000) {
       if (copy) return envelope(true);
       throw new Error('upstream unavailable (recent failure)');
     }
     // A cache that cannot be written must not turn a good answer into an error.
     const put = (entry: Entry) => ctx.store.put(key, entry).catch(() => undefined);
-    try {
-      const data = await load();
-      if (copy && options.reject?.(data, copy.data as T)) throw new Error('reloaded value rejected');
-      await put({ data, fetchedAt: now });
-      return { data, fetchedAt: new Date(now).toISOString(), stale: false };
-    } catch (err) {
-      await put(copy ? { ...copy, failedAt: now } : { data: null, fetchedAt: 0, failedAt: now, missing: true });
-      if (copy) return envelope(true);
-      throw err;
+    const reload = async (): Promise<ApiEnvelope<T>> => {
+      try {
+        const data = await load();
+        if (copy && options.reject?.(data, copy.data as T)) throw new Error('reloaded value rejected');
+        await put({ data, fetchedAt: now });
+        return { data, fetchedAt: new Date(now).toISOString(), stale: false };
+      } catch (err) {
+        await put(copy ? { ...copy, failedAt: now } : { data: null, fetchedAt: 0, failedAt: now, missing: true });
+        if (copy) return envelope(true);
+        throw err;
+      }
+    };
+    const grace = !copy ? 0 : typeof options.staleFor === 'function' ? options.staleFor(copy.data as T) : (options.staleFor ?? 0);
+    if (copy && now - copy.fetchedAt < (seconds + grace) * 1000) {
+      if (!ctx.reloading.has(key)) {
+        ctx.reloading.add(key);
+        ctx.defer(reload().finally(() => ctx.reloading.delete(key)));
+      }
+      return envelope(false);
     }
+    return reload();
   })().finally(() => ctx.inflight.delete(key));
 
   ctx.inflight.set(key, run as Promise<ApiEnvelope<unknown>>);

@@ -9,6 +9,8 @@ const WEEK = 7 * 24 * 3600;
 
 export default defineConfig({
   base,
+  // Changes with every build, so data saved by an older version of the app is not read by a newer one.
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   plugins: [
     react(),
     VitePWA({

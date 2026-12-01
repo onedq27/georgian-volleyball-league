@@ -34,3 +34,5 @@ Decisions taken while building (2026-11-14), each with what it costs if wrong, a
 - Final: minor (deferred): missing standings numbers parse as 0 rather than a dash.
 - Final: minor (deferred): api.competitions drops the list's stale flag.
 - Final: minor (deferred): the pages CI job re-reads archived seasons (~100 requests) on every push, not only weekly.
+- Loading speed: Ruling: the app saves what it showed (competitions list and competition pages) in localStorage and shows it at once on the next opening, refreshing as before; live scores, and a matches list or match page taken while a match was live, are never saved. Saved data is dropped after 24 h and on every new build. Measured in WebKit with every API answer held 1.5 s: first opening 3.2 s, next opening 0.2 s.
+- Loading speed: Ruling: the Worker answers at once from a recently expired copy and re-reads it after the answer (`staleFor`) only for pages that rarely change — complete competitions list (+24 h), competition home page (+3 h), team and player pages (+23 h). Matches, standings, match pages and live scores always wait for the fresh page.

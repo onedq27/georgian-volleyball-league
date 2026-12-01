@@ -346,3 +346,58 @@ describe('cors', () => {
     expect(evil.headers.get('access-control-allow-origin')).toBeNull();
   });
 });
+
+describe('pages that rarely change are not waited for', () => {
+  /** Upstream where pages matching `slow` stop answering once `hold` is set, until `release()`. */
+  function slowUpstream(slow: string) {
+    const gate = { hold: false, release: () => {} };
+    const opened = new Promise<void>((r) => (gate.release = r));
+    const calls: string[] = [];
+    const fetchPage = async (url: string) => {
+      calls.push(url);
+      if (gate.hold && url.includes(slow)) await opened;
+      return fixtureFor(url)!;
+    };
+    return { gate, calls, fetchPage };
+  }
+
+  it('serves fresh standings without waiting for the hour-old competition page', async () => {
+    const up = slowUpstream('CompetitionHome.aspx');
+    const { get, advance, settle } = harness({ fetchPage: up.fetchPage });
+    await get('/api/c/15/standings');
+    advance(61 * 60_000);
+    up.gate.hold = true;
+    const res = await get('/api/c/15/standings'); // would hang here if it waited for the competition page
+    expect(Date.parse(res.fetchedAt)).toBe(Date.parse('2026-11-14T12:00:00Z') + 61 * 60_000);
+    expect(up.calls.filter((u) => u.includes('CompetitionStandings.aspx'))).toHaveLength(2);
+    up.gate.release();
+    await settle();
+    expect(up.calls.filter((u) => u.includes('CompetitionHome.aspx'))).toHaveLength(2);
+  });
+
+  it('never answers with an expired matches list', async () => {
+    const { get, calls, advance } = harness();
+    await get('/api/c/15/matches');
+    advance(31_000);
+    const before = calls.length;
+    const res = await get('/api/c/15/matches');
+    expect(calls.slice(before).filter((u) => u.includes('CompetitionMatches.aspx'))).toHaveLength(1);
+    expect(Date.parse(res.fetchedAt)).toBe(Date.parse('2026-11-14T12:00:00Z') + 31_000);
+  });
+
+  it('serves the players list from hour-old team pages at once and re-reads them afterwards', async () => {
+    const up = slowUpstream('CompetitionTeamDetails.aspx');
+    const { get, advance, settle } = harness({ fetchPage: up.fetchPage });
+    const first = await get('/api/c/15/players');
+    advance(2 * 3600_000);
+    up.gate.hold = true;
+    const second = await get('/api/c/15/players');
+    expect(second.data).toEqual(first.data);
+    up.gate.release();
+    const teamPages = up.calls.filter((u) => u.includes('CompetitionTeamDetails.aspx')).length;
+    await settle();
+    advance(1000);
+    await get('/api/c/15/players');
+    expect(up.calls.filter((u) => u.includes('CompetitionTeamDetails.aspx'))).toHaveLength(teamPages);
+  });
+});
