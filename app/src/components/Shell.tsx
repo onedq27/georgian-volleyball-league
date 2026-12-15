@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCompetition } from '../state/competition';
 import { useTheme } from '../state/theme';
@@ -35,8 +35,10 @@ export function Shell() {
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
 
+  // The screen between the bars is what scrolls (theme.css, .app): a new screen starts at its top.
+  const screen = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (screen.current) screen.current.scrollTop = 0;
   }, [location.pathname]);
 
   // A link may name its competition (?c=15): switch to it before showing the screen, so a shared
@@ -58,8 +60,7 @@ export function Shell() {
 
   return (
     <div className="app">
-      {/* A new element per theme: the phone reads the colour for its own bar from this one when it appears. */}
-      <header className="topbar" key={theme}>
+      <header className="topbar">
         <div className="topbar-row">
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}icons/logo-96.png`} alt="" width="34" height="34" />
           <span className="brand">{t.appName}</span>
@@ -90,7 +91,7 @@ export function Shell() {
         )}
       </header>
 
-      <main className="content">
+      <main className="content" ref={screen}>
         {!mismatch && <Outlet />}
         <footer className="source">
           <a href={`${UPSTREAM}${competition.id}`} target="_blank" rel="noreferrer">{t.source}</a>

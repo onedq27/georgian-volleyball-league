@@ -34,6 +34,8 @@
 * { box-sizing: border-box; }
 /* The page colour also on the root: phones paint the area around the page (overscroll, bars) from it. */
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+/* The page itself never scrolls: the screen between the two bars does (see .app below). */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body {
   margin: 0;
   background: var(--bg);
@@ -50,16 +52,25 @@ h1, h2, h3, p { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 
-.app { max-width: 720px; margin: 0 auto; min-height: 100dvh; }
-.content { padding: 14px 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px); }
+/*
+ * A column as tall as the screen: top bar, the screen (the only part that scrolls), bottom bar.
+ * Nothing is pinned with position fixed or sticky. A phone colours its own bar (clock, battery)
+ * from an element pinned to the top edge, a moment late when the theme changes; with nothing
+ * pinned it takes the page background and changes together with the page.
+ */
+.app { height: 100dvh; display: flex; flex-direction: column; }
+.content {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  /* Full width, so the wheel and the scrollbar work at the window's edge; the column is kept by the padding. */
+  padding: 14px max(16px, calc((100% - 720px) / 2 + 16px)) 20px;
+}
 .boot { min-height: 100dvh; display: grid; place-content: center; gap: 12px; text-align: center; padding: 24px; }
 .boot h1 { font-size: 22px; }
 
 /* ---- top bar ---- */
 .topbar {
-  position: sticky; top: 0; z-index: 20;
+  flex: none; width: 100%; max-width: 720px; margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-  /* Solid: the phone colours its own bar above the page from what sits at the top edge. */
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -260,12 +271,10 @@ th:last-child, td:last-child { padding-right: 14px; }
 
 /* ---- bottom nav ---- */
 .bottomnav {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  flex: none; width: 100%; max-width: 720px; margin: 0 auto;
   display: grid; grid-template-columns: repeat(5, 1fr);
-  max-width: 720px; margin: 0 auto;
   padding: 6px 4px calc(env(safe-area-inset-bottom) + 6px);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  background: var(--surface);
   border-top: 1px solid var(--line);
 }
 .nav-item { display: grid; justify-items: center; gap: 3px; padding: 6px 0; font-size: 10px; letter-spacing: -0.02em; font-weight: 500; color: var(--muted); min-width: 0; }
