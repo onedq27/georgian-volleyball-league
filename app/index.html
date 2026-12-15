@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0f14" />
+    <!-- iPhone, app on the home screen: the status bar ignores theme-color and stays white unless the
+         page is drawn under it. The strip behind the clock is painted in theme.css (body::before). -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="description" content="საქართველოს ფრენბურთის ლიგა: ცხრილი, თამაშები, შედეგები, გუნდები" />
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />

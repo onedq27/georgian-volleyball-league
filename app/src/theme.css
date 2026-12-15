@@ -48,7 +48,16 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* The page colour also on the root: phones paint the area around the page (overscroll, bars) from it. */
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+/*
+ * Installed on an iPhone the page runs under the status bar, whose clock is always white: a dark
+ * strip behind it in both themes. Everywhere else the inset is zero and the strip has no height.
+ */
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  height: env(safe-area-inset-top); background: #0b0f14;
+}
 body {
   margin: 0;
   background: var(--bg);
