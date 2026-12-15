@@ -74,6 +74,13 @@ ul { margin: 0; padding: 0; list-style: none; }
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
+/*
+ * iPhone only (this @supports matches nothing else): the system softly blurs the strip of the page
+ * right under its own bar. The row sits lower there, so the blur falls on empty background.
+ */
+@supports (-webkit-touch-callout: none) {
+  .topbar { padding-top: calc(env(safe-area-inset-top) + 20px); }
+}
 .topbar-row { display: flex; align-items: center; gap: 6px; }
 .brand-logo { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; }
 .brand { font-weight: 700; font-size: 13px; letter-spacing: -0.02em; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
