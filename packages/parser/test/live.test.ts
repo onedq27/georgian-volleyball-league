@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseHubScores } from '../src';
+import { parseHubPoints, parseHubScores } from '../src';
 import { fx } from './fx';
 
 describe('parseHubScores', () => {
@@ -46,5 +46,27 @@ describe('parseHubScores', () => {
     expect(parseHubScores({ E: 'There was an error invoking Hub method' })).toEqual([]);
     expect(parseHubScores(null)).toEqual([]);
     expect(parseHubScores({ R: [null] })).toEqual([]);
+  });
+});
+
+describe('parseHubPoints', () => {
+  const rally = (HP: number, GP: number) => ({ MID: 386, SN: 1, HP, GP });
+
+  it('reads the score after every rally in order', () => {
+    expect(parseHubPoints({ R: [rally(1, 0), rally(1, 1), rally(2, 1)] })).toEqual([
+      { home: 1, away: 0 }, { home: 1, away: 1 }, { home: 2, away: 1 },
+    ]);
+  });
+
+  it('drops rows that do not move the score (time-outs, substitutions)', () => {
+    expect(parseHubPoints({ R: [rally(6, 9), rally(6, 9), rally(7, 9), rally(6, 9)] })).toEqual([
+      { home: 6, away: 9 }, { home: 7, away: 9 },
+    ]);
+  });
+
+  it('answers an empty list for a set not played and for malformed payloads', () => {
+    expect(parseHubPoints({ R: [] })).toEqual([]);
+    expect(parseHubPoints({ E: 'There was an error invoking Hub method' })).toEqual([]);
+    expect(parseHubPoints(null)).toEqual([]);
   });
 });

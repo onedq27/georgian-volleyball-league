@@ -6,7 +6,7 @@ export { parseStandings } from './standings';
 export { parseTeam, parseTeamList } from './team';
 export { parsePlayer } from './player';
 export { parseMatchDetail, parseSetScores } from './match';
-export { parseHubScores } from './live';
+export { parseHubScores, parseHubPoints } from './live';
 export { classifyStatus, seasonFromMatches, settleStaleLive } from './classify';
 export { DISCOVERY, sortCompetitions, type DiscoveryConfig } from './config';
 export { clubKey, findClub, teamGender, type ClubImages } from './club';

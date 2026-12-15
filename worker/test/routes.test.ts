@@ -401,3 +401,37 @@ describe('pages that rarely change are not waited for', () => {
     expect(up.calls.filter((u) => u.includes('CompetitionTeamDetails.aspx'))).toHaveLength(teamPages);
   });
 });
+
+describe('rally-by-rally score of a set', () => {
+  const points = [{ home: 1, away: 0 }, { home: 1, away: 1 }];
+
+  it('comes from the hub and is kept for a finished match', async () => {
+    const asked: [number, number][] = [];
+    const { get, advance } = harness({ setPoints: async (mId, set) => (asked.push([mId, set]), points) });
+    expect((await get('/api/c/15/match/386/set/1')).data).toEqual(points);
+    advance(3_600_000);
+    expect((await get('/api/c/15/match/386/set/1')).data).toEqual(points);
+    expect(asked).toEqual([[386, 1]]);
+  });
+
+  it('asks again later when the hub had nothing', async () => {
+    let n = 0;
+    const { get, advance } = harness({ setPoints: async () => (n++, []) });
+    await get('/api/c/15/match/386/set/2');
+    advance(2 * 3_600_000);
+    await get('/api/c/15/match/386/set/2');
+    expect(n).toBe(2);
+  });
+
+  it.each([
+    ['/api/c/15/match/386/set/0', 400],
+    ['/api/c/15/match/386/set/6', 400],
+    ['/api/c/15/match/386/set/x', 400],
+    ['/api/c/15/match/999999/set/1', 404],
+  ])('answers %s with %i without asking the hub', async (path, status) => {
+    let n = 0;
+    const { raw } = harness({ setPoints: async () => (n++, points) });
+    expect((await raw(path)).status).toBe(status);
+    expect(n).toBe(0);
+  });
+});

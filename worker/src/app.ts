@@ -16,6 +16,8 @@ export interface Deps {
   config?: DiscoveryConfig;
   /** Scores straight from the upstream live hub; when absent or failing, match pages are read instead. */
   liveScores?(matchIds: number[]): Promise<LiveMatch[]>;
+  /** The score after every rally of one set, from the upstream live hub. */
+  setPoints?(matchId: number, set: number): Promise<SetScore[]>;
   /** Keeps work running after the answer has been sent (`waitUntil`). Without it nothing is reloaded late. */
   defer?(work: Promise<unknown>): void;
 }
@@ -351,6 +353,22 @@ export function createApp(deps: Deps) {
     if (!listed) throw new NotFound();
     const env = await matchDetail(id(c), mId, listed.cid, listed.pid || null);
     return { ...env, data: { ...env.data, round: listed.round } };
+  });
+  // Rally-by-rally score of one set. A finished match never changes; an empty answer may be filled in later.
+  route('/api/c/:id/match/:mId/set/:set', TTL.live, async (c) => {
+    const mId = num(c.req.param('mId'));
+    const set = num(c.req.param('set'));
+    if (set < 1 || set > 5) throw new BadRequest();
+    const listed = (await allMatches(id(c))).list.find((m) => m.id === mId);
+    if (!listed) throw new NotFound();
+    if (!deps.setPoints) return { data: [], fetchedAt: new Date(deps.now()).toISOString(), stale: false };
+    const finished = listed.status === 'finished';
+    return cached<SetScore[]>(
+      ctx,
+      `points:${mId}:${set}`,
+      (d) => (!finished ? TTL.live : d.length > 0 ? 7 * 86_400 : 3_600),
+      () => deps.setPoints!(mId, set),
+    );
   });
   // Short browser cache: the app polls this.
   route('/api/c/:id/live', 5, (c) => live(id(c)));

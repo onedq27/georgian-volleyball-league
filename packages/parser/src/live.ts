@@ -42,3 +42,26 @@ export function parseHubScores(payload: unknown): LiveMatch[] {
   }
   return out;
 }
+
+/**
+ * Reads the answer of the hub method `getPlayByPlayData` for one set: the score after every
+ * rally, in order. Rows that do not change the score (time-outs, substitutions) are dropped.
+ */
+export function parseHubPoints(payload: unknown): SetScore[] {
+  const rows = (payload as { R?: unknown } | null)?.R;
+  if (!Array.isArray(rows)) return [];
+  const out: SetScore[] = [];
+  let home = 0;
+  let away = 0;
+  for (const raw of rows) {
+    if (raw === null || typeof raw !== 'object') continue;
+    const h = n(raw as Row, 'HP');
+    const a = n(raw as Row, 'GP');
+    if (h === home && a === away) continue;
+    if (h < home || a < away) continue; // out-of-order row: never step the score back
+    home = h;
+    away = a;
+    out.push({ home, away });
+  }
+  return out;
+}

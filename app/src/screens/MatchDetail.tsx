@@ -1,5 +1,5 @@
-import type { MatchDetail as MatchDetailData, TeamRef } from '@gnvf/parser';
-import { useMemo } from 'react';
+import type { MatchDetail as MatchDetailData, SetScore, TeamRef } from '@gnvf/parser';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Page } from '../components/Page';
 import { StatTables } from '../components/StatTables';
@@ -18,6 +18,72 @@ function TeamSide({ team, won, comp }: { team: TeamRef; won: boolean; comp: numb
     </>
   );
   return team.id !== null ? <Link to={withComp(`/team/${team.id}`, comp)} className="hero-team">{inner}</Link> : <div className="hero-team">{inner}</div>;
+}
+
+/** The score after every rally of one set; loaded only once the set is opened. */
+function SetPoints({ mId, set, live }: { mId: number; set: number; live: boolean }) {
+  const { data, isLoading, isError } = useResource<SetScore[]>({ kind: 'points', mId, set }, { refetchInterval: live ? 15_000 : false });
+  if (isLoading) return <p className="points-note">{t.loading}</p>;
+  if (isError) return <p className="points-note">{t.loadError}</p>;
+  if (!data || data.length === 0) return <p className="points-note">{t.noPoints}</p>;
+  return (
+    <ol className="points" aria-label={t.pointByPoint}>
+      {data.map((p, i) => {
+        const prev = i > 0 ? data[i - 1] : { home: 0, away: 0 };
+        const homeScored = p.home > prev.home;
+        return (
+          <li key={i} className={`point ${homeScored ? 'point-home' : 'point-away'}`}>
+            <span className={homeScored ? 'scored' : undefined}>{p.home}</span>
+            <span className="point-sep">:</span>
+            <span className={homeScored ? undefined : 'scored'}>{p.away}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function SetsCard({ match: m }: { match: MatchDetailData }) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section className="card sets-card" aria-label={t.sets}>
+      <div className="set-row set-head" aria-hidden="true">
+        <span />
+        <span className="set-team"><TeamLogo team={m.home} size={24} /></span>
+        <span />
+        <span className="set-team"><TeamLogo team={m.away} size={24} /></span>
+        <span />
+      </div>
+      <ul className="set-list">
+        {m.sets.map((s, i) => {
+          const current = m.status === 'live' && i === m.sets.length - 1;
+          // The feed has rally scores for sets 1–5 of matches with an id (not for a golden set).
+          const canOpen = m.id !== null && i < 5;
+          const isOpen = open === i;
+          const cls = (mine: number, theirs: number) => `set-pts${current ? ' set-current' : mine > theirs ? ' win' : ''}`;
+          const row = (
+            <>
+              <span className="set-name">{t.set} {i + 1}</span>
+              <span className={cls(s.home, s.away)}>{s.home}</span>
+              <span className="set-colon">:</span>
+              <span className={cls(s.away, s.home)}>{s.away}</span>
+              <span className={`set-caret${isOpen ? ' is-open' : ''}`} aria-hidden="true">{canOpen ? '›' : ''}</span>
+            </>
+          );
+          return (
+            <li key={i}>
+              {canOpen ? (
+                <button type="button" className="set-row set-btn" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : i)}>{row}</button>
+              ) : (
+                <div className="set-row">{row}</div>
+              )}
+              {isOpen && m.id !== null && <SetPoints mId={m.id} set={i + 1} live={current} />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 export function MatchDetailView({ match: m }: { match: MatchDetailData }) {
@@ -42,33 +108,7 @@ export function MatchDetailView({ match: m }: { match: MatchDetailData }) {
         {place && <p className="hero-place">{place}</p>}
       </section>
 
-      {played && m.sets.length > 0 && (
-        <div className="card table-card">
-          <div className="table-scroll">
-            <table className="sets" aria-label={t.sets}>
-              <thead>
-                <tr>
-                  <th />
-                  {m.sets.map((_, i) => <th key={i} className="num">{i + 1}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {(['home', 'away'] as const).map((side) => (
-                  <tr key={side}>
-                    <th scope="row" title={m[side].name}><TeamLogo team={m[side]} size={24} /></th>
-                    {m.sets.map((s, i) => {
-                      const mine = s[side];
-                      const theirs = side === 'home' ? s.away : s.home;
-                      const current = m.status === 'live' && i === m.sets.length - 1;
-                      return <td key={i} className={`num${!current && mine > theirs ? ' win' : ''}${current ? ' set-current' : ''}`}>{mine}</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {played && m.sets.length > 0 && <SetsCard match={m} />}
 
       {m.statTables.length > 0 && (
         <section className="section">

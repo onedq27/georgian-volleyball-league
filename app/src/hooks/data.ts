@@ -7,7 +7,7 @@ import { useCompetition } from '../state/competition';
 
 /** How long each kind of data is considered fresh in the app (matches the Worker's cache). */
 const FRESH_MS: Record<Resource['kind'], number> = {
-  matches: 30_000, standings: 60_000, match: 30_000, live: 15_000,
+  matches: 30_000, standings: 60_000, match: 30_000, live: 15_000, points: 15_000,
   teams: 3_600_000, players: 3_600_000, team: 3_600_000, player: 3_600_000,
 };
 const LIVE_INTERVAL_MS = 15_000;

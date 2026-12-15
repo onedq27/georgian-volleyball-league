@@ -28,12 +28,36 @@ describe('MatchDetailView', () => {
     const { container } = renderApp(<MatchDetailView match={detail()} />);
     expect(screen.getByText('Thor M')).toBeInTheDocument();
     expect(screen.getByLabelText('ანგარიში')).toHaveTextContent('3:1');
-    const sets = screen.getByRole('table', { name: 'სეტები' });
-    expect(within(sets).getAllByRole('row')).toHaveLength(3);
-    expect(within(sets).getByText('19')).toBeInTheDocument();
+    const sets = screen.getByRole('region', { name: 'სეტები' });
+    // One row per set, top to bottom, each opening its rally-by-rally score.
+    const rows = within(sets).getAllByRole('button');
+    expect(rows.map((r) => r.textContent)).toEqual(['სეტი 125:16›', 'სეტი 225:20›', 'სეტი 319:25›', 'სეტი 425:14›']);
+    expect(rows[0]).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByText('7 ნოემბერი, შაბათი · 14:00')).toBeInTheDocument();
     expect(screen.getByText('Arena 2 Sports Complex, Tbilisi')).toBeInTheDocument();
     noJunk(container);
+  });
+
+  it('opens a set into its rally-by-rally score', async () => {
+    const fetchMock = vi.fn(async (url: string) => String(url).includes('/api/')
+      ? new Response(JSON.stringify({
+          data: [{ home: 1, away: 0 }, { home: 1, away: 1 }, { home: 2, away: 1 }], fetchedAt: new Date().toISOString(), stale: false,
+        }))
+      : new Response('', { status: 404 }));
+    vi.stubGlobal('fetch', fetchMock);
+    renderApp(
+      <CompetitionProvider all={[competition({ id: 15 })]}>
+        <MatchDetailView match={detail()} />
+      </CompetitionProvider>,
+    );
+    const asked = () => fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => u.includes('/api/'));
+    expect(asked()).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: /სეტი 3/ }));
+    const list = await screen.findByRole('list', { name: 'ქულა-ქულა ანგარიში' });
+    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1:0', '1:1', '2:1']);
+    expect(asked()).toHaveLength(1);
+    expect(asked()[0]).toMatch(/\/api\/c\/15\/match\/386\/set\/3$/);
+    vi.unstubAllGlobals();
   });
 
   it('links both teams to their pages', () => {
@@ -59,7 +83,7 @@ describe('MatchDetailView', () => {
       <MatchDetailView match={detail({ status: 'scheduled', homeSets: null, awaySets: null, sets: [], dateTime: '2026-11-29', venue: null, city: null })} />,
     );
     expect(screen.getByText('თამაში ჯერ არ დაწყებულა')).toBeInTheDocument();
-    expect(screen.queryByRole('table', { name: 'სეტები' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'სეტები' })).not.toBeInTheDocument();
     expect(screen.getByText('29 ნოემბერი, კვირა')).toBeInTheDocument();
     noJunk(container);
   });

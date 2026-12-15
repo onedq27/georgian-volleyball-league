@@ -12,6 +12,7 @@ export type Resource =
   | { kind: 'team'; teamId: number }
   | { kind: 'match'; mId: number; cid?: number | null; pid?: number | null }
   | { kind: 'player'; teamId: number; playerId: number }
+  | { kind: 'points'; mId: number; set: number }
   | { kind: 'live' };
 
 /** File name in the static archive, or null for resources that are only served by the Worker. */
@@ -40,6 +41,7 @@ export function workerPath(id: number, r: Resource): string {
     case 'team': return `${base}/team/${r.teamId}`;
     case 'match': return `${base}/match/${r.mId}${query({ cid: r.cid, pid: r.pid })}`;
     case 'player': return `${base}/player/${r.teamId}/${r.playerId}`;
+    case 'points': return `${base}/match/${r.mId}/set/${r.set}`;
     case 'live': return `${base}/live`;
   }
 }

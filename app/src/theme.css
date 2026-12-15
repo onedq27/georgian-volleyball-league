@@ -161,10 +161,31 @@ th:last-child, td:last-child { padding-right: 14px; }
 .team-link { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
 .team-link span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .plain a, .muted-link { color: var(--accent); font-weight: 500; }
-.sets th[scope='row'] { width: 44px; }
-.sets td { font-size: 16px; color: var(--muted); }
-.sets td.win { color: var(--win); font-weight: 700; }
-.sets td.set-current { color: var(--accent); font-weight: 700; }
+/* ---- sets of a match: one row per set, opens into the rally-by-rally score ---- */
+.sets-card { overflow: hidden; margin-bottom: 12px; }
+.set-list { list-style: none; margin: 0; padding: 0; }
+.set-list > li + li { border-top: 1px solid var(--line); }
+.set-row { display: grid; grid-template-columns: 1fr 44px 12px 44px 1fr; align-items: center; width: 100%; padding: 12px 10px 12px 14px; }
+.set-head { padding-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.set-team { display: grid; place-items: center; }
+.set-btn { background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.set-btn:active { background: var(--surface-2); }
+.set-name { font-size: 14px; color: var(--muted); }
+.set-pts { text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.set-pts.win { color: var(--win); font-weight: 700; }
+.set-pts.set-current { background: none; color: var(--accent); font-weight: 700; }
+.set-colon { text-align: center; color: var(--muted); }
+.set-caret { text-align: right; color: var(--muted); font-size: 18px; line-height: 1; transition: transform 0.15s; }
+.set-caret { justify-self: end; width: 20px; text-align: center; }
+.set-caret.is-open { transform: rotate(90deg); }
+.points { list-style: none; margin: 0; padding: 0 0 12px; }
+/* Same columns as the set row, so every rally's score sits under the set score. */
+.point { display: grid; grid-template-columns: 1fr 44px 12px 44px 1fr; align-items: center; padding: 2px 10px 2px 14px; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--muted); text-align: center; }
+.point > :first-child { grid-column: 2; }
+.point > span { padding: 2px 0; border-radius: 7px; }
+.point .scored { color: var(--win); font-weight: 700; background: var(--surface-2); }
+.point-sep { opacity: 0.6; }
+.points-note { margin: 0; padding: 2px 14px 14px; font-size: 13px; color: var(--muted); }
 .cross th, .cross td { padding: 8px 6px; font-size: 13px; }
 /* The sticky cell must stay a table cell: as a flex box it does not stick in Safari. */
 .cross-team, .cross-corner { position: sticky; left: 0; z-index: 1; background: var(--surface); }
