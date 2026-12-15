@@ -17,11 +17,11 @@ export function savedTheme(): Theme | null {
   }
 }
 
-/** Puts the picked theme on the page; with no pick the stylesheet follows the phone. */
+/** Puts the theme on the page: the pick, else the phone's own setting. */
 export function applyTheme(picked: Theme | null): void {
-  if (picked) document.documentElement.dataset.theme = picked;
-  else delete document.documentElement.dataset.theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOR[picked ?? systemTheme()]);
+  const theme = picked ?? systemTheme();
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLOR[theme]);
 }
 
 /** The theme on screen and a switch to the other one. The pick is remembered on this device. */

@@ -15,23 +15,7 @@
   color-scheme: dark;
 }
 
-/* Light colours: when the phone is in light mode and the user has not picked dark, or when light is picked. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    --bg: #f3f5f8;
-    --surface: #ffffff;
-    --surface-2: #eef1f5;
-    --line: #dfe4ea;
-    --text: #131a23;
-    --muted: #627084;
-    --accent: #e8501f;
-    --accent-soft: rgba(232, 80, 31, 0.1);
-    --win: #000000;
-    --good: #12915d;
-    --bad: #d2334a;
-    color-scheme: light;
-  }
-}
+/* The theme is always set on the root element (index.html, state/theme.ts): the pick, else the phone's setting. */
 :root[data-theme='light'] {
   --bg: #f3f5f8;
   --surface: #ffffff;
@@ -50,14 +34,6 @@
 * { box-sizing: border-box; }
 /* The page colour also on the root: phones paint the area around the page (overscroll, bars) from it. */
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-/*
- * Installed on an iPhone the page runs under the status bar, whose clock is always white: a dark
- * strip behind it in both themes. Everywhere else the inset is zero and the strip has no height.
- */
-body::before {
-  content: ''; position: fixed; top: 0; left: 0; right: 0; z-index: 30;
-  height: env(safe-area-inset-top); background: #0b0f14;
-}
 body {
   margin: 0;
   background: var(--bg);
@@ -83,8 +59,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .topbar {
   position: sticky; top: 0; z-index: 20;
   padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  /* Solid: the phone colours its own bar above the page from what sits at the top edge. */
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 .topbar-row { display: flex; align-items: center; gap: 6px; }
@@ -122,15 +98,21 @@ ul { margin: 0; padding: 0; list-style: none; }
 .team-pick { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
 .team-pick + .section { margin-top: 14px; }
 .team-pick > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Compact, and in columns where there is room, so a whole league fits without scrolling. */
-.team-sheet { padding-top: 14px; padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
-.team-sheet .sheet-title { font-size: 15px; margin-bottom: 8px; }
-.team-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 8px; }
-.team-option { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 6px 8px; background: none; border: 0; border-radius: 10px; text-align: left; font-size: 14px; font-weight: 500; cursor: pointer; }
-.team-option > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.team-option:active { background: var(--surface-2); }
-.team-option.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-.team-option-all { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
+/* "All teams" across the top, then the teams two to a row, large enough to read at a glance. */
+.team-sheet { padding-top: 16px; padding-bottom: calc(env(safe-area-inset-bottom) + 16px); }
+.team-sheet .sheet-title { font-size: 16px; margin-bottom: 10px; }
+.team-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.team-options > li { min-width: 0; }
+.team-options > li:first-child { grid-column: 1 / -1; }
+.team-option {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-height: 56px; padding: 8px 10px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px;
+  text-align: left; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer;
+}
+.team-option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.team-option-all { justify-content: center; min-height: 48px; }
+.team-option:active { border-color: var(--accent); }
+.team-option.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .filters { display: grid; gap: 10px; margin-bottom: 14px; }
 .filters-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 

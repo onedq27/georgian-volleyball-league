@@ -25,15 +25,14 @@ export function TeamPicker({ teams, value, onChange }: { teams: TeamOption[]; va
             <h2 className="sheet-title">{t.col.team}</h2>
             <ul className="team-options">
               <li>
-                <button type="button" className={`team-option${value === '' ? ' on' : ''}`} aria-pressed={value === ''} onClick={() => pick('')}>
-                  <span className="team-option-all" aria-hidden="true" />
+                <button type="button" className={`team-option team-option-all${value === '' ? ' on' : ''}`} aria-pressed={value === ''} onClick={() => pick('')}>
                   <span>{t.allTeams}</span>
                 </button>
               </li>
               {teams.map((tm) => (
                 <li key={tm.id}>
                   <button type="button" className={`team-option${value === tm.id ? ' on' : ''}`} aria-pressed={value === tm.id} onClick={() => pick(tm.id)}>
-                    <TeamLogo team={tm} size={26} />
+                    <TeamLogo team={tm} size={40} />
                     <span>{tm.name}</span>
                   </button>
                 </li>

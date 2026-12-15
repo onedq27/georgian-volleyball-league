@@ -58,7 +58,8 @@ export function Shell() {
 
   return (
     <div className="app">
-      <header className="topbar">
+      {/* A new element per theme: the phone reads the colour for its own bar from this one when it appears. */}
+      <header className="topbar" key={theme}>
         <div className="topbar-row">
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}icons/logo-96.png`} alt="" width="34" height="34" />
           <span className="brand">{t.appName}</span>

@@ -78,7 +78,8 @@ describe('Shell', () => {
   it('switches between the dark and the light background and remembers the pick', () => {
     vi.stubGlobal('scrollTo', () => undefined);
     const a = renderShell('/?c=16');
-    expect(document.documentElement.dataset.theme).toBeUndefined(); // follows the phone until picked
+    expect(document.documentElement.dataset.theme).toBe('dark'); // the phone's setting until picked
+    expect(localStorage.getItem('gnvf.theme')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'ნათელი ფონი' }));
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(localStorage.getItem('gnvf.theme')).toBe('light');
