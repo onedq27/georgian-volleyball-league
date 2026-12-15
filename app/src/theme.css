@@ -75,12 +75,12 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-bottom: 1px solid var(--line);
 }
 /*
- * iPhone only (this @supports matches nothing else): the system softly blurs the strip of the page
- * right under its own bar. The row sits lower there, so the blur falls on empty background.
+ * Experiment (iPhone): one thin strip pinned to the very top edge, in the page colour, drawn once
+ * and never re-created. With something pinned there the iPhone does not blur the top of the page;
+ * the open question is whether its own bar then still changes colour together with the page.
+ * It covers only the empty padding above the row, so it is invisible and nothing under it is tappable.
  */
-@supports (-webkit-touch-callout: none) {
-  .topbar { padding-top: calc(env(safe-area-inset-top) + 20px); }
-}
+.top-pin { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: calc(env(safe-area-inset-top) + 8px); background: var(--bg); }
 .topbar-row { display: flex; align-items: center; gap: 6px; }
 .brand-logo { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; }
 .brand { font-weight: 700; font-size: 13px; letter-spacing: -0.02em; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
