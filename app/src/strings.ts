@@ -8,6 +8,8 @@ export const t = {
   seasonUnknown: 'სეზონი უცნობია',
   chooseCompetition: 'აირჩიე სეზონი',
   archive: 'არქივი',
+  themeDark: 'მუქი ფონი',
+  themeLight: 'ნათელი ფონი',
   live: 'LIVE',
   liveNow: 'ახლა მიმდინარეობს',
   today: 'დღეს',

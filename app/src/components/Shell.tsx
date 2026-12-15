@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCompetition } from '../state/competition';
+import { useTheme } from '../state/theme';
 import { t } from '../strings';
 import { CompetitionSwitcher } from './CompetitionSwitcher';
 import { OfflineBadge } from './Status';
@@ -13,6 +14,8 @@ const ICONS: Record<string, string> = {
   standings: 'M5 20V10M12 20V4M19 20v-7',
   teams: 'M12 3 4.5 6v5.5c0 4.4 3.1 7.9 7.5 9.5 4.4-1.6 7.5-5.1 7.5-9.5V6L12 3Z',
   players: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
 };
 
 const NAV = [
@@ -30,6 +33,7 @@ export function Shell() {
   const { all, competition, pid, select, setPid } = useCompetition();
   const location = useLocation();
   const navigate = useNavigate();
+  const { theme, toggle } = useTheme();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -59,6 +63,12 @@ export function Shell() {
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}icons/logo-96.png`} alt="" width="34" height="34" />
           <span className="brand">{t.appName}</span>
           <OfflineBadge />
+          {/* Shows what a tap switches to: the sun on the dark background, the moon on the light one. */}
+          <button type="button" className="theme-btn" onClick={toggle} aria-label={theme === 'dark' ? t.themeLight : t.themeDark}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={ICONS[theme === 'dark' ? 'sun' : 'moon']} />
+            </svg>
+          </button>
           <CompetitionSwitcher all={all} current={competition} onSelect={onSelect} />
         </div>
         {showPhases && (

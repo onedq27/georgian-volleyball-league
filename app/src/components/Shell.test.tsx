@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { competition } from '../lib/fixtures';
 import { renderApp } from '../lib/render';
@@ -72,6 +72,24 @@ describe('Shell', () => {
     vi.stubGlobal('scrollTo', () => undefined);
     renderShell('/team/66?c=999');
     expect(screen.getByText('screen for 16')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it('switches between the dark and the light background and remembers the pick', () => {
+    vi.stubGlobal('scrollTo', () => undefined);
+    const a = renderShell('/?c=16');
+    expect(document.documentElement.dataset.theme).toBeUndefined(); // follows the phone until picked
+    fireEvent.click(screen.getByRole('button', { name: 'ნათელი ფონი' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('gnvf.theme')).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: 'მუქი ფონი' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    a.unmount();
+    // The next opening starts with what was picked.
+    renderShell('/?c=16');
+    expect(screen.getByRole('button', { name: 'ნათელი ფონი' })).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    delete document.documentElement.dataset.theme;
     vi.unstubAllGlobals();
   });
 });

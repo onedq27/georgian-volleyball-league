@@ -1,11 +1,11 @@
 import type { Match, TeamRef } from '@gnvf/parser';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MatchCard } from '../components/MatchCard';
 import { Page } from '../components/Page';
 import { EmptyState } from '../components/Status';
+import { TeamPicker, type TeamOption } from '../components/TeamPicker';
 import { useMatches, useResource } from '../hooks/data';
 import { groupByRound } from '../lib/matches';
-import { t } from '../strings';
 
 export function MatchesView({ matches, teams }: { matches: Match[]; teams: TeamRef[] }) {
   const [teamId, setTeamId] = useState('');
@@ -13,27 +13,24 @@ export function MatchesView({ matches, teams }: { matches: Match[]; teams: TeamR
     () => (teamId === '' ? matches : matches.filter((m) => String(m.home.id) === teamId || String(m.away.id) === teamId)),
     [matches, teamId],
   );
-  const groups = groupByRound(shown);
-  // Open the list at the first day that still has something to play.
-  const nextIndex = groups.findIndex((g) => g.matches.some((m) => m.status !== 'finished'));
-  const next = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    if (nextIndex > 0) next.current?.scrollIntoView?.({ block: 'start' });
-    // only when the screen opens or the filter changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [teamId, matches.length]);
+  const options = useMemo(() => teams.map((tm): TeamOption => ({ id: String(tm.id), name: tm.name, logoUrl: tm.logoUrl })), [teams]);
+  // What is still to be played comes first, nearest day on top; below it the results, newest first.
+  // A season with nothing left to play stays in the order it was played.
+  const groups = useMemo(() => {
+    const all = groupByRound(shown);
+    const open = all.filter((g) => g.matches.some((m) => m.status !== 'finished'));
+    if (open.length === 0) return all;
+    return [...open, ...all.filter((g) => !open.includes(g)).reverse()];
+  }, [shown]);
 
   return (
     <>
       {teams.length > 0 && (
-        <select className="select" aria-label={t.col.team} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
-          <option value="">{t.allTeams}</option>
-          {teams.map((tm) => <option key={tm.id} value={String(tm.id)}>{tm.name}</option>)}
-        </select>
+        <TeamPicker teams={options} value={teamId} onChange={setTeamId} />
       )}
       {groups.length === 0 && <EmptyState />}
-      {groups.map((g, i) => (
-        <section key={g.label} className="section" ref={i === nextIndex ? next : undefined}>
+      {groups.map((g) => (
+        <section key={g.label} className="section">
           <h2 className="section-title">{g.label}</h2>
           <div className="stack">{g.matches.map((m) => <MatchCard key={m.key} match={m} />)}</div>
         </section>

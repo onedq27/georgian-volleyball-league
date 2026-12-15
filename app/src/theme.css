@@ -15,8 +15,9 @@
   color-scheme: dark;
 }
 
+/* Light colours: when the phone is in light mode and the user has not picked dark, or when light is picked. */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme='dark']) {
     --bg: #f3f5f8;
     --surface: #ffffff;
     --surface-2: #eef1f5;
@@ -30,6 +31,20 @@
     --bad: #d2334a;
     color-scheme: light;
   }
+}
+:root[data-theme='light'] {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --line: #dfe4ea;
+  --text: #131a23;
+  --muted: #627084;
+  --accent: #e8501f;
+  --accent-soft: rgba(232, 80, 31, 0.1);
+  --win: #000000;
+  --good: #12915d;
+  --bad: #d2334a;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -63,13 +78,17 @@ ul { margin: 0; padding: 0; list-style: none; }
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.topbar-row { display: flex; align-items: center; gap: 8px; }
+.topbar-row { display: flex; align-items: center; gap: 6px; }
 .brand-logo { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; padding: 2px; }
-.brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand { font-weight: 700; font-size: 13px; letter-spacing: -0.02em; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .switcher {
   display: inline-flex; align-items: center; gap: 6px; flex: none;
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
-  padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: 13px;
+  padding: 7px 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+}
+.theme-btn {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 50%; color: var(--muted);
 }
 .switcher-gender { color: var(--accent); }
 .switcher-caret { color: var(--muted); font-size: 11px; }
@@ -91,6 +110,18 @@ ul { margin: 0; padding: 0; list-style: none; }
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px;
 }
+.team-pick { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
+.team-pick + .section { margin-top: 14px; }
+.team-pick > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Compact, and in columns where there is room, so a whole league fits without scrolling. */
+.team-sheet { padding-top: 14px; padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
+.team-sheet .sheet-title { font-size: 15px; margin-bottom: 8px; }
+.team-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2px 8px; }
+.team-option { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 6px 8px; background: none; border: 0; border-radius: 10px; text-align: left; font-size: 14px; font-weight: 500; cursor: pointer; }
+.team-option > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-option:active { background: var(--surface-2); }
+.team-option.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.team-option-all { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
 .filters { display: grid; gap: 10px; margin-bottom: 14px; }
 .filters-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 

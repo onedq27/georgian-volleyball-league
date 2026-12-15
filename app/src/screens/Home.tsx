@@ -26,8 +26,8 @@ export function HomeView({ matches, standings, now }: { matches: Match[]; standi
     <>
       <Section title={t.liveNow} matches={g.live} live />
       <Section title={t.today} matches={g.today} />
-      <Section title={t.recent} matches={g.recent} />
       <Section title={t.upcoming} matches={g.upcoming} />
+      <Section title={t.recent} matches={g.recent} />
       {matches.length > 0 && <Link to="/matches" className="more-link">{t.allMatches} →</Link>}
       {standings.length > 0 && (
         <section className="section">

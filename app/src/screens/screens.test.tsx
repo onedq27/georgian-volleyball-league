@@ -118,15 +118,28 @@ describe('MatchesView', () => {
   ];
   const teams = [team(66, 'Batumi M'), team(67, 'Dedoflitskaro M'), team(68, 'Gori M'), team(71, 'Kvareli M')];
 
-  it('groups matches under day headings', () => {
+  it('groups matches under day headings, what is still to be played first and then the results from the newest', () => {
+    const earlier = match({ id: 4, status: 'finished', dateTime: '2026-11-01T14:00', home: team(67, 'Dedoflitskaro M'), away: team(71, 'Kvareli M') });
+    const later = match({ id: 5, dateTime: '2026-12-05', home: team(71, 'Kvareli M'), away: team(68, 'Gori M') });
+    const a = renderApp(<MatchesView matches={[earlier, ...list, later]} teams={teams} />);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      '29 ნოემბერი, კვირა', '5 დეკემბერი, შაბათი', '7 ნოემბერი, შაბათი', '1 ნოემბერი, კვირა',
+    ]);
+    a.unmount();
+    // A season that is over stays in the order it was played.
+    const b = renderApp(<MatchesView matches={[earlier, list[0]]} teams={teams} />);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['1 ნოემბერი, კვირა', '7 ნოემბერი, შაბათი']);
+    b.unmount();
     renderApp(<MatchesView matches={list} teams={teams} />);
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['7 ნოემბერი, შაბათი', '29 ნოემბერი, კვირა']);
     expect(screen.getAllByRole('link')).toHaveLength(3);
   });
 
   it('filters by team', () => {
     renderApp(<MatchesView matches={list} teams={teams} />);
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '66' } });
+    fireEvent.click(screen.getByRole('button', { name: 'გუნდი' }));
+    const sheet = screen.getByRole('dialog', { name: 'გუნდი' });
+    fireEvent.click(within(sheet).getAllByRole('button')[1]);
+    expect(screen.getByRole('button', { name: 'გუნდი' })).toHaveTextContent(teams[0].name);
     expect(screen.getAllByRole('link')).toHaveLength(2);
     expect(screen.queryByText('Dedoflitskaro M', { selector: '.side-name' })).not.toBeInTheDocument();
   });
@@ -151,7 +164,7 @@ describe('HomeView', () => {
       />,
     );
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'ახლა მიმდინარეობს', 'ბოლო შედეგები', 'მომდევნო თამაშები',
+      'ახლა მიმდინარეობს', 'მომდევნო თამაშები', 'ბოლო შედეგები',
     ]);
   });
 
@@ -252,8 +265,21 @@ describe('PlayersView', () => {
     fireEvent.change(screen.getByLabelText('პოზიცია'), { target: { value: 'Libero' } });
     expect(screen.getAllByRole('link')).toHaveLength(1);
     fireEvent.change(screen.getByLabelText('პოზიცია'), { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText('გუნდი'), { target: { value: '66' } });
+    // The team filter opens a sheet that lists the teams with their logos.
+    fireEvent.click(screen.getByRole('button', { name: 'გუნდი' }));
+    const sheet = screen.getByRole('dialog', { name: 'გუნდი' });
+    expect(within(sheet).getAllByRole('button').map((b) => b.textContent)).toEqual(['ყველა გუნდი', 'Batumi M', 'Kutaisi M']);
+    expect(within(sheet).getAllByRole('img')).toHaveLength(2);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Batumi M' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'გუნდი' })).toHaveTextContent('Batumi M');
+  });
+
+  it('has no position filter when no player has a position', () => {
+    renderApp(<PlayersView players={players.map((pl) => ({ ...pl, position: null }))} />);
+    expect(screen.queryByLabelText('პოზიცია')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'გუნდი' })).toBeInTheDocument();
   });
 
   it('says so when nothing matches', () => {
