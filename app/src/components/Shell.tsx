@@ -60,7 +60,6 @@ export function Shell() {
 
   return (
     <div className="app">
-      <div className="top-pin" aria-hidden="true" />
       <header className="topbar">
         <div className="topbar-row">
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}icons/logo-96.png`} alt="" width="34" height="34" />
