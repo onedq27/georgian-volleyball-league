@@ -42,6 +42,9 @@ export function useTheme(): { theme: Theme; toggle(): void } {
   const theme = picked ?? system;
   const toggle = useCallback(() => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    // On the page at once, in the tap itself and before React redraws: the phone colours its own
+    // top bar from the page, and a page that changes a moment after the tap makes that bar lag behind.
+    applyTheme(next);
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
